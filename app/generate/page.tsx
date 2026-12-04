@@ -108,10 +108,10 @@ function GenerateInner() {
           <p style={{ marginTop: 6 }}>{error.message}</p>
           {error.noKey && (
             <ol className="mono" style={{ fontSize: 13, marginTop: 10, paddingLeft: 20, display: "grid", gap: 6 }}>
-              <li>1. OPEN https://aistudio.google.com/apikey AND SIGN IN</li>
-              <li>2. CLICK CREATE API KEY AND COPY IT</li>
-              <li>3. ADD GEMINI_API_KEY=YOUR_KEY TO .env.local</li>
-              <li>4. RESTART npm run dev</li>
+              <li>OPEN https://aistudio.google.com/apikey AND SIGN IN</li>
+              <li>CLICK CREATE API KEY AND COPY IT</li>
+              <li>ADD GEMINI_API_KEY=YOUR_KEY TO .env.local</li>
+              <li>RESTART npm run dev</li>
             </ol>
           )}
         </div>
