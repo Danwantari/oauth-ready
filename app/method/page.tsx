@@ -43,6 +43,15 @@ export default function MethodPage() {
       </section>
 
       <section>
+        <h2 style={{ fontSize: 24, marginTop: 36 }}>What this does and does not solve</h2>
+        <ul style={{ marginTop: 10, paddingLeft: 22, display: "grid", gap: 10 }}>
+          <li><strong>Solves:</strong> knowing the effort and wait before you start, what to do next, which scopes trigger review, and which steps an agent can take.</li>
+          <li><strong>Partly:</strong> deciding managed vs your own app, redirect URI mistakes, and apps outside the library (the live agent drafts, a human should check).</li>
+          <li><strong>Does not:</strong> do the registration or submission for you, prepare review material, or handle token refresh and per-user connections after launch.</li>
+        </ul>
+      </section>
+
+      <section>
         <h2 style={{ fontSize: 24, marginTop: 36 }}>Product decisions, and what we chose not to build</h2>
         <ul style={{ marginTop: 10, paddingLeft: 22, display: "grid", gap: 10 }}>
           <li><strong>Decision: effort and wait are shown separately.</strong> Hands-on time and provider wait are different things, and the second is the one that surprises people.</li>
