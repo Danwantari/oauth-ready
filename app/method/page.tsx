@@ -7,7 +7,29 @@ export default function MethodPage() {
       <h1 style={{ fontSize: 38, margin: "8px 0 18px" }}>How these guides are made</h1>
 
       <section>
-        <h2 style={{ fontSize: 24, marginTop: 28 }}>The question we set out to answer</h2>
+        <h2 style={{ fontSize: 24, marginTop: 28 }}>Who this is for, and when</h2>
+        <p style={{ marginTop: 8 }}>
+          <strong>Developers building AI agents</strong> that need their users to connect apps like Slack, Google or Notion.
+        </p>
+        <p style={{ marginTop: 8 }}>Two moments when they need this:</p>
+        <ol style={{ marginTop: 6, paddingLeft: 22, display: "grid", gap: 6 }}>
+          <li><strong>Before building.</strong> &quot;Will this provider slow my launch?&quot;</li>
+          <li><strong>When plans change.</strong> A new scope, a public launch, a new provider or a move to a listed app. &quot;What does this change cost me?&quot;</li>
+        </ol>
+        <p style={{ marginTop: 10 }}>Three questions every guide answers up front:</p>
+        <ol style={{ marginTop: 6, paddingLeft: 22, display: "grid", gap: 6 }}>
+          <li><strong>Does it need review?</strong> The approval line and the effort meter.</li>
+          <li><strong>How long?</strong> Your hands-on time and the provider wait, each labelled with who states the figure.</li>
+          <li><strong>What do I do meanwhile?</strong> The Do now, Do after and Do while waiting panels.</li>
+        </ol>
+        <p style={{ marginTop: 10 }}>
+          <strong>The metric we would watch:</strong> the share of developers who know the review time and the auth path
+          (managed app or their own) before they start building. We have no usage data yet, so this is the goal, not a result.
+        </p>
+      </section>
+
+      <section>
+        <h2 style={{ fontSize: 24, marginTop: 36 }}>The question we set out to answer</h2>
         <p style={{ marginTop: 8 }}>
           A developer building an AI agent wants their users to connect an app. Before launch, they may need
           to create an OAuth app with that provider and get it approved. Today that means piecing together
@@ -58,8 +80,10 @@ export default function MethodPage() {
           <li><strong>Decision: every step is tagged agent, you or shared.</strong> That answers &quot;what can an agent do and where do I take over&quot; directly.</li>
           <li><strong>Decision: evidence is visible.</strong> Each guide has a verification log, and generated guides say what the agent was unsure about.</li>
           <li><strong>Decision: five varied apps over fifty shallow ones.</strong> The brief says a few varied apps are enough, and depth shows judgment.</li>
-          <li><strong>Not built: real OAuth app creation or submissions.</strong> They need personal accounts and real products. We say so instead of faking it.</li>
-          <li><strong>Not built: accounts, saved guides, a database or email alerts.</strong> Not needed to prove the idea.</li>
+          <li><strong>Not built: weekly reminder emails</strong> that tell a developer their guide changed or their review is due. Useful as a next step, but it needs accounts and a mail service, and it does not help prove the guidance is right.</li>
+          <li><strong>Not built: accounts and saved guides.</strong> Guides open by link with no sign-up. Saving needs a database and login for little gain in a first version.</li>
+          <li><strong>Not built: all 100 guides.</strong> The brief says a few varied apps are enough. Five with their sources checked beat 100 unchecked ones.</li>
+          <li><strong>Not built: real OAuth app submissions.</strong> They need personal accounts, real products and credentials. We say so instead of faking it. What we did instead: dummy-client probes of the public endpoints, labelled with what they do and do not show.</li>
           <li><strong>Not built: auto-published generated guides.</strong> They stay labelled drafts until a human checks the key claims.</li>
         </ul>
       </section>

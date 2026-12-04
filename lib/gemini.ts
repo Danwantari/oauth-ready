@@ -1,4 +1,4 @@
-import { GeneratedGuide, Source } from "./types";
+import { GeneratedGuide, Source, ResearchOutcome, Confidence } from "./types";
 
 const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 const KEY = process.env.GEMINI_API_KEY;
@@ -54,29 +54,60 @@ const RESEARCH_PROMPT = (query: string) => `You are researching how a developer 
 The provider the user asked about: "${query}"
 (If this looks like a website, identify the product behind it first.)
 
-Using web search, find the provider's OFFICIAL documentation and answer these questions, preferring official sources over blogs:
+STEP 0. Decide whether this is a real product or service and whether it offers OAuth for third-party developers. Your reply MUST start with exactly one of these lines:
+OUTCOME: FOUND (a real provider that supports OAuth for third-party apps)
+OUTCOME: NO_OAUTH (a real provider, but you found no OAuth for third-party developers, e.g. only API keys)
+OUTCOME: NOT_FOUND (you cannot find a real product by this name)
+After that line, if the outcome is not FOUND, explain in two or three sentences what you found and stop. Do not invent a setup path.
+
+If FOUND, using web search find the provider's OFFICIAL documentation and answer:
 1. Where and how do you register/create an OAuth app or developer app? Exact console and path.
 2. Is any approval or review required before other users can connect? Is listing in a marketplace/app directory optional or required, and what does listing review involve?
-3. How long do reviews take, per the official docs? Any prerequisites (number of users/workspaces, demo videos, test accounts, security assessments)?
+3. How long do reviews take? Say who states the figure: the provider's docs, or developers writing in forums or blogs. If nobody states it, write "no figure stated".
 4. Which scopes or permissions are self-serve versus gated behind approval or partner programmes?
 5. Requirements before starting (accounts, domains, privacy policy pages, payments).
 6. Gotchas: irreversible choices, things commonly done wrong, reasons for rejection.
-7. What parts of the setup could an AI coding agent realistically do for the developer, and which parts require the developer's own account, identity or payment?
+7. What common changes later cost: adding scopes, changing the redirect URL, moving to a listed app, changing ownership of the app.
+8. What an AI coding agent could realistically do for the developer and what needs the developer's own account, identity or payment.
 
-Be precise. Quote numbers and durations from the docs. If the docs do not state something, say "not stated in the docs" instead of guessing. Finish with a list of the official source URLs you actually used.`;
+Rules: prefer official sources over blogs. Put the source URL in brackets after every fact, and mark it [official] or [developer report]. Quote numbers exactly. If the docs do not state something, write "not stated". Never fill a gap with a guess.`;
 
+const STR_ARR = { type: "ARRAY", items: { type: "STRING" } };
 const GUIDE_SCHEMA = {
   type: "OBJECT",
   properties: {
+    outcome: { type: "STRING", enum: ["guide", "no_oauth", "not_found"] },
+    explanation: { type: "STRING", description: "if outcome is not guide: what was found and why there is no guide" },
     name: { type: "STRING" },
     category: { type: "STRING" },
     tagline: { type: "STRING" },
     effort: { type: "INTEGER", description: "1-5, 1 = minutes no approval, 5 = months of process" },
     effortNote: { type: "STRING" },
-    yourWork: { type: "STRING", description: "hands-on time estimate, e.g. 'about 30 minutes'" },
-    providerWait: { type: "STRING", description: "review/wait time per the official docs" },
+    yourWork: { type: "STRING", description: "hands-on time, e.g. 'about 30 minutes'" },
+    providerWait: { type: "STRING", description: "review wait, saying who states it" },
     approval: { type: "STRING", description: "one line: is approval needed and for what" },
-    shortVersion: { type: "ARRAY", items: { type: "STRING" } },
+    timeBasis: {
+      type: "OBJECT",
+      properties: {
+        label: { type: "STRING", enum: ["Stated by provider", "Reported by developers", "Not stated by provider"] },
+        url: { type: "STRING" },
+        note: { type: "STRING" },
+      },
+      required: ["label", "url"],
+    },
+    shortVersion: STR_ARR,
+    phases: {
+      type: "OBJECT",
+      properties: {
+        now: STR_ARR,
+        after: {
+          type: "ARRAY",
+          items: { type: "OBJECT", properties: { when: { type: "STRING" }, items: STR_ARR }, required: ["when", "items"] },
+        },
+        whileWaiting: STR_ARR,
+      },
+      required: ["now", "after", "whileWaiting"],
+    },
     steps: {
       type: "ARRAY",
       items: {
@@ -89,46 +120,52 @@ const GUIDE_SCHEMA = {
         required: ["title", "detail", "owner"],
       },
     },
-    requirements: { type: "ARRAY", items: { type: "STRING" } },
-    gotchas: { type: "ARRAY", items: { type: "STRING" } },
-    agentCan: { type: "ARRAY", items: { type: "STRING" } },
-    youMust: { type: "ARRAY", items: { type: "STRING" } },
+    requirements: STR_ARR,
+    gotchas: STR_ARR,
+    agentCan: STR_ARR,
+    youMust: STR_ARR,
     blockers: {
+      type: "ARRAY",
+      items: { type: "OBJECT", properties: { symptom: { type: "STRING" }, fix: { type: "STRING" } }, required: ["symptom", "fix"] },
+    },
+    later: {
       type: "ARRAY",
       items: {
         type: "OBJECT",
         properties: {
-          symptom: { type: "STRING" },
-          fix: { type: "STRING" },
+          change: { type: "STRING" },
+          cost: { type: "STRING" },
+          confidence: { type: "STRING", enum: ["docs", "developers", "unsure"] },
+          source: { type: "STRING" },
         },
-        required: ["symptom", "fix"],
+        required: ["change", "cost", "confidence"],
       },
     },
-    uncertain: {
+    claims: {
       type: "ARRAY",
-      items: { type: "STRING" },
-      description: "claims the research could not confirm from official sources",
+      description: "the load-bearing claims (approval needed, durations, prerequisites, gated scopes)",
+      items: {
+        type: "OBJECT",
+        properties: {
+          claim: { type: "STRING" },
+          confidence: { type: "STRING", enum: ["docs", "developers", "unsure"], description: "docs = an official provider page says it; developers = only forums, blogs or developer posts say it; unsure = not stated or conflicting" },
+          source: { type: "STRING", description: "the URL for that claim; empty if none" },
+        },
+        required: ["claim", "confidence"],
+      },
     },
+    uncertain: { ...STR_ARR, description: "things the research could not confirm" },
   },
-  required: [
-    "name", "category", "tagline", "effort", "effortNote", "yourWork", "providerWait",
-    "approval", "shortVersion", "steps", "requirements", "gotchas", "agentCan",
-    "youMust", "blockers", "uncertain",
-  ],
+  required: ["outcome", "explanation"],
 };
-
-export interface ResearchResult {
-  guide: GeneratedGuide;
-  sources: Source[];
-  generatedAt: string;
-  model: string;
-}
 
 export function hasKey(): boolean {
   return Boolean(KEY);
 }
 
-export async function researchApp(query: string): Promise<ResearchResult> {
+const now = () => new Date().toLocaleString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+
+export async function researchApp(query: string): Promise<ResearchOutcome> {
   // Phase 1: grounded web research
   const research = await callGemini({
     contents: [{ role: "user", parts: [{ text: RESEARCH_PROMPT(query) }] }],
@@ -138,6 +175,17 @@ export async function researchApp(query: string): Promise<ResearchResult> {
   const notes = textOf(research);
   const sources = sourcesOf(research);
   if (!notes.trim()) throw new Error("The research phase returned no findings.");
+  const base = { sources, generatedAt: now(), model: MODEL };
+
+  // The research step decides first whether there is anything to write a guide about.
+  const flag = notes.match(/OUTCOME:\s*(FOUND|NO_OAUTH|NOT_FOUND)/i)?.[1]?.toUpperCase();
+  if (flag === "NO_OAUTH" || flag === "NOT_FOUND") {
+    return {
+      outcome: flag === "NO_OAUTH" ? "no_oauth" : "not_found",
+      explanation: notes.replace(/OUTCOME:[^\n]*\n?/i, "").trim().slice(0, 900),
+      ...base,
+    };
+  }
 
   // Phase 2: structure the research into the guide format
   const structured = await callGemini({
@@ -146,7 +194,12 @@ export async function researchApp(query: string): Promise<ResearchResult> {
         role: "user",
         parts: [
           {
-            text: `Turn the following research notes into a JSON guide for a developer who wants to create and get approval for an OAuth app with this provider. Match the requested schema exactly. Keep the tone plain and practical. Every duration or approval rule must come from the notes; if the notes say something is not stated in the docs, put it in "uncertain" instead of inventing it.
+            text: `Turn the research notes below into JSON for a developer who wants to create and get approval for an OAuth app with this provider. Match the schema. Plain, practical tone.
+Rules:
+- Use only what the notes say. If something is "not stated", put it in "uncertain" and tag any related claim "unsure". Never invent durations, limits or steps.
+- Every claim gets a confidence tag: "docs" only when the notes mark the source [official]; "developers" when only [developer report] sources say it; otherwise "unsure". Copy the URL from the notes into "source".
+- timeBasis: label "Stated by provider" only if an official page gives the time figure; "Reported by developers" if only developer posts do; "Not stated by provider" if nobody gives one. Put the URL in timeBasis.url (empty string if none).
+- If the notes show this is not a real provider or has no OAuth for third-party developers, set outcome to not_found or no_oauth, explain, and leave the guide fields out.
 
 RESEARCH NOTES:
 ${notes}`,
@@ -154,28 +207,61 @@ ${notes}`,
         ],
       },
     ],
-    generationConfig: {
-      responseMimeType: "application/json",
-      responseSchema: GUIDE_SCHEMA,
-      temperature: 0.1,
-    },
+    generationConfig: { responseMimeType: "application/json", responseSchema: GUIDE_SCHEMA, temperature: 0.1 },
   });
 
-  const raw = textOf(structured);
-  let guide: GeneratedGuide;
+  let raw: Partial<GeneratedGuide> & { outcome?: string; explanation?: string };
   try {
-    guide = JSON.parse(raw) as GeneratedGuide;
+    raw = JSON.parse(textOf(structured));
   } catch {
     throw new Error("The agent returned malformed JSON. Try again.");
   }
-  guide.steps = (guide.steps || []).map((s) => ({
+  if (raw.outcome === "no_oauth" || raw.outcome === "not_found") {
+    return { outcome: raw.outcome, explanation: raw.explanation || "No guide could be written.", ...base };
+  }
+  const steps = (raw.steps || []).map((s) => ({
     ...s,
-    owner: s.owner === "agent" || s.owner === "you" || s.owner === "both" ? s.owner : "both",
+    owner: (s.owner === "agent" || s.owner === "you" || s.owner === "both" ? s.owner : "both") as "agent" | "you" | "both",
   }));
-  return {
-    guide,
-    sources,
-    generatedAt: new Date().toLocaleString("en-GB", { day: "numeric", month: "long", year: "numeric" }),
-    model: MODEL,
+  // Never show a guide with no steps or no search sources behind it.
+  if (steps.length === 0 || sources.length === 0) {
+    return {
+      outcome: "no_sources",
+      explanation: "The agent could not find enough official documentation to write a guide it can stand behind, so it wrote none rather than guess.",
+      ...base,
+    };
+  }
+  const conf = (c: unknown): Confidence => (c === "docs" || c === "developers" ? c : "unsure");
+  // A claim without a source link cannot be called documented.
+  const claims = (raw.claims || []).map((c) => {
+    const source = c.source && /^https?:\/\//.test(c.source) ? c.source : undefined;
+    return { claim: c.claim, source, confidence: source ? conf(c.confidence) : "unsure" };
+  });
+  const tb = raw.timeBasis;
+  const timeBasis = tb && tb.url && /^https?:\/\//.test(tb.url)
+    ? { label: tb.label, url: tb.url, note: tb.note }
+    : { label: "Not stated by provider" as const, url: "", note: tb?.note };
+  const guide: GeneratedGuide = {
+    name: raw.name || query,
+    category: raw.category || "",
+    tagline: raw.tagline || "",
+    effort: Math.min(5, Math.max(1, Number(raw.effort) || 3)),
+    effortNote: raw.effortNote || "",
+    yourWork: raw.yourWork || "not stated",
+    providerWait: raw.providerWait || "not stated",
+    approval: raw.approval || "not stated",
+    shortVersion: raw.shortVersion || [],
+    steps,
+    requirements: raw.requirements || [],
+    gotchas: raw.gotchas || [],
+    agentCan: raw.agentCan || [],
+    youMust: raw.youMust || [],
+    blockers: raw.blockers || [],
+    uncertain: raw.uncertain || [],
+    timeBasis,
+    phases: raw.phases || { now: [], after: [], whileWaiting: [] },
+    later: (raw.later || []).map((l) => ({ ...l, confidence: l.source ? conf(l.confidence) : "unsure" })),
+    claims,
   };
+  return { outcome: "guide", guide, ...base };
 }

@@ -19,12 +19,62 @@ export interface Blocker {
   fix: string;
 }
 
+export type Confidence = "docs" | "developers" | "unsure";
+
 export interface Source {
   title: string;
   url: string;
+  confidence?: Confidence;
 }
 
-export interface Guide {
+export interface TimeBasis {
+  label: "Stated by provider" | "Reported by developers" | "Not stated by provider";
+  url: string;
+  note?: string;
+}
+
+export interface Phases {
+  now: string[];
+  after: { when: string; items: string[] }[];
+  whileWaiting: string[];
+}
+
+export interface LaterChange {
+  change: string;
+  cost: string;
+  confidence: Confidence;
+  source?: string;
+}
+
+export interface Probe {
+  label: string;
+  request: string;
+  observed: string;
+  shows: string;
+  doesNotShow: string;
+}
+
+export interface Evidence {
+  tested: string[];
+  sourced: string[];
+  uncertain: string[];
+}
+
+export interface GuideExtras {
+  timeBasis: TimeBasis;
+  phases: Phases;
+  later: LaterChange[];
+  evidence: Evidence;
+  probes: Probe[];
+}
+
+export interface Claim {
+  claim: string;
+  confidence: Confidence;
+  source?: string;
+}
+
+export interface Guide extends GuideExtras {
   slug: string;
   name: string;
   category: string;
@@ -64,4 +114,12 @@ export interface GeneratedGuide {
   youMust: string[];
   blockers: Blocker[];
   uncertain: string[];
+  timeBasis: TimeBasis;
+  phases: Phases;
+  later: LaterChange[];
+  claims: Claim[];
 }
+
+export type ResearchOutcome =
+  | { outcome: "guide"; guide: GeneratedGuide; sources: Source[]; generatedAt: string; model: string }
+  | { outcome: "no_oauth" | "not_found" | "no_sources"; explanation: string; sources: Source[]; generatedAt: string; model: string };

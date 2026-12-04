@@ -1,5 +1,5 @@
 import React from "react";
-import { StepOwner, ClaimStatus } from "@/lib/types";
+import { StepOwner, ClaimStatus, Confidence } from "@/lib/types";
 
 export function Meter({ effort }: { effort: number }) {
   const hot = effort >= 4;
@@ -44,4 +44,10 @@ export function OwnerChip({ owner }: { owner: StepOwner }) {
 
 export function StatusChip({ status }: { status: ClaimStatus }) {
   return <span className={`chip ${status}`}>{status}</span>;
+}
+
+export function ConfChip({ c }: { c: Confidence }) {
+  const text = c === "docs" ? "from docs" : c === "developers" ? "from developer reports" : "not sure";
+  const cls = c === "docs" ? "verified" : c === "developers" ? "learned" : "unverified";
+  return <span className={`chip ${cls}`}>{text}</span>;
 }

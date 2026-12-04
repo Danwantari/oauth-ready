@@ -1,6 +1,6 @@
 import React from "react";
-import { Meter, WaitScale, OwnerChip, StatusChip } from "./ui";
-import { Guide, GeneratedGuide, Source, VerificationEntry } from "@/lib/types";
+import { Meter, WaitScale, OwnerChip, StatusChip, ConfChip } from "./ui";
+import { Guide, GeneratedGuide, Source, VerificationEntry, Evidence, Probe } from "@/lib/types";
 
 interface Props {
   guide: Guide | GeneratedGuide;
@@ -17,13 +17,22 @@ function isGenerated(g: Guide | GeneratedGuide): g is GeneratedGuide {
 
 export default function GuideView({ guide, sources, verification, composio, generated }: Props) {
   const uncertain = isGenerated(guide) ? guide.uncertain : generated?.uncertain;
+  const claims = isGenerated(guide) ? guide.claims : undefined;
+  const probes: Probe[] | undefined = isGenerated(guide) ? undefined : (guide as Guide).probes;
+  const evidence: Evidence | undefined = isGenerated(guide)
+    ? {
+        tested: ["Nothing was tested. This guide was written by an agent from web search results."],
+        sourced: (guide.claims || []).filter((c) => c.confidence === "docs").map((c) => c.claim),
+        uncertain: [...(guide.uncertain || []), ...(guide.claims || []).filter((c) => c.confidence === "unsure").map((c) => c.claim)],
+      }
+    : (guide as Guide).evidence;
   return (
     <article>
       {generated && (
         <div className="note" style={{ marginBottom: 28 }}>
           <strong>Generated live by the research agent on {generated.at}.</strong> This guide has not been
-          human-verified. Every source the agent used is listed at the bottom - check the load-bearing claims
-          (review times, approval requirements) against them before you rely on this.
+          human-verified. Every source the agent used is listed at the bottom, and each claim carries a confidence tag. Check the load-bearing claims
+          (review times, approval requirements) against the links before you rely on this.
         </div>
       )}
 
@@ -55,6 +64,16 @@ export default function GuideView({ guide, sources, verification, composio, gene
           <span className="kicker">Approval: </span>
           <span style={{ fontSize: 14.5, fontWeight: 600 }}>{guide.approval}</span>
         </div>
+        <div style={{ gridColumn: "1 / -1", fontSize: 13.5, color: "var(--ink-2)" }}>
+          <span className="chip learned" style={{ marginRight: 8 }}>{guide.timeBasis.label}</span>
+          Time figures are what the source says, never a promise.{" "}
+          {guide.timeBasis.note && <>{guide.timeBasis.note} </>}
+          {guide.timeBasis.url && (
+            <a className="mono" style={{ fontSize: 12 }} href={guide.timeBasis.url} target="_blank" rel="noreferrer">
+              {guide.timeBasis.url.replace(/^https?:\/\//, "").slice(0, 70)}
+            </a>
+          )}
+        </div>
       </div>
 
       <section style={{ marginTop: 40 }}>
@@ -62,6 +81,39 @@ export default function GuideView({ guide, sources, verification, composio, gene
         <ul style={{ marginTop: 12, paddingLeft: 22, display: "grid", gap: 10 }}>
           {guide.shortVersion.map((s, i) => <li key={i}>{s}</li>)}
         </ul>
+      </section>
+
+      {evidence && (
+        <section className="panel panel-pad" style={{ marginTop: 32 }}>
+          <h2 style={{ fontSize: 21 }}>What was tested, what is sourced, what is uncertain</h2>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 20, marginTop: 12 }}>
+            <div><div className="kicker">Tested</div><ul style={{ marginTop: 8, paddingLeft: 18, display: "grid", gap: 6, fontSize: 14 }}>{evidence.tested.map((t, i) => <li key={i}>{t}</li>)}</ul></div>
+            <div><div className="kicker">Sourced</div><ul style={{ marginTop: 8, paddingLeft: 18, display: "grid", gap: 6, fontSize: 14 }}>{evidence.sourced.map((t, i) => <li key={i}>{t}</li>)}</ul></div>
+            <div><div className="kicker" style={{ color: "var(--red)" }}>Uncertain</div><ul style={{ marginTop: 8, paddingLeft: 18, display: "grid", gap: 6, fontSize: 14 }}>{evidence.uncertain.map((t, i) => <li key={i}>{t}</li>)}</ul></div>
+          </div>
+        </section>
+      )}
+
+      <section style={{ marginTop: 44 }}>
+        <h2 style={{ fontSize: 26 }}>What to do, and when</h2>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 20, marginTop: 14 }}>
+          <div className="panel panel-pad" style={{ borderTop: "3px solid var(--green)" }}>
+            <div className="kicker" style={{ color: "var(--green)" }}>Do now</div>
+            <ul style={{ marginTop: 10, paddingLeft: 18, display: "grid", gap: 8, fontSize: 14.5 }}>{guide.phases.now.map((t, i) => <li key={i}>{t}</li>)}</ul>
+          </div>
+          <div className="panel panel-pad" style={{ borderTop: "3px solid var(--blue)" }}>
+            <div className="kicker" style={{ color: "var(--blue)" }}>Do after something happens</div>
+            <div style={{ marginTop: 10, display: "grid", gap: 12, fontSize: 14.5 }}>
+              {guide.phases.after.map((a, i) => (
+                <div key={i}><strong style={{ fontSize: 13.5 }}>{a.when}</strong><ul style={{ marginTop: 4, paddingLeft: 18 }}>{a.items.map((t, j) => <li key={j}>{t}</li>)}</ul></div>
+              ))}
+            </div>
+          </div>
+          <div className="panel panel-pad" style={{ borderTop: "3px solid var(--amber)" }}>
+            <div className="kicker" style={{ color: "var(--amber)" }}>Do while waiting</div>
+            <ul style={{ marginTop: 10, paddingLeft: 18, display: "grid", gap: 8, fontSize: 14.5 }}>{guide.phases.whileWaiting.map((t, i) => <li key={i}>{t}</li>)}</ul>
+          </div>
+        </div>
       </section>
 
       <section style={{ marginTop: 44 }}>
@@ -130,6 +182,25 @@ export default function GuideView({ guide, sources, verification, composio, gene
         </div>
       </section>
 
+      <section style={{ marginTop: 44 }}>
+        <h2 style={{ fontSize: 26 }}>If you later change your mind</h2>
+        <p style={{ color: "var(--ink-2)", fontSize: 14.5, marginTop: 6 }}>
+          Common changes and what they cost. These are common patterns, each tagged with where it comes from.
+        </p>
+        <div className="panel" style={{ marginTop: 14 }}>
+          {guide.later.map((l, i) => (
+            <div key={i} style={{ padding: "14px 24px", borderTop: i === 0 ? "none" : "1px solid var(--line)", display: "grid", gridTemplateColumns: "150px 1fr", gap: 14 }}>
+              <div><ConfChip c={l.confidence} /></div>
+              <div>
+                <div style={{ fontWeight: 600, fontSize: 15 }}>{l.change}</div>
+                <div style={{ color: "var(--ink-2)", fontSize: 14.5, marginTop: 3 }}>{l.cost}</div>
+                {l.source && <a className="mono" style={{ fontSize: 12 }} href={l.source} target="_blank" rel="noreferrer">{l.source.replace(/^https?:\/\//, "").slice(0, 80)}</a>}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {composio && (
         <section style={{ marginTop: 44 }}>
           <h2 style={{ fontSize: 26 }}>The Composio shortcut</h2>
@@ -151,8 +222,8 @@ export default function GuideView({ guide, sources, verification, composio, gene
           </p>
           <div className="panel" style={{ marginTop: 14 }}>
             {verification.entries.map((v, i) => (
-              <div key={i} style={{ padding: "14px 24px", borderTop: i === 0 ? "none" : "1px solid var(--line)", display: "grid", gridTemplateColumns: "110px 1fr", gap: 14 }}>
-                <div><StatusChip status={v.status} /></div>
+              <div key={i} style={{ padding: "14px 24px", borderTop: i === 0 ? "none" : "1px solid var(--line)", display: "grid", gridTemplateColumns: "150px 1fr", gap: 14 }}>
+                <div style={{ display: "grid", gap: 6, justifyItems: "start" }}><StatusChip status={v.status} /><ConfChip c={v.status === "unverified" ? "unsure" : "docs"} /></div>
                 <div>
                   <div style={{ fontSize: 14.5 }}>{v.claim}</div>
                   {v.note && <div style={{ fontSize: 13.5, color: "var(--ink-2)", marginTop: 3 }}>{v.note}</div>}
@@ -162,6 +233,43 @@ export default function GuideView({ guide, sources, verification, composio, gene
                     </a>
                   )}
                 </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {claims && claims.length > 0 && (
+        <section style={{ marginTop: 44 }}>
+          <h2 style={{ fontSize: 26 }}>Claims and where they come from</h2>
+          <div className="panel" style={{ marginTop: 14 }}>
+            {claims.map((c, i) => (
+              <div key={i} style={{ padding: "14px 24px", borderTop: i === 0 ? "none" : "1px solid var(--line)", display: "grid", gridTemplateColumns: "150px 1fr", gap: 14 }}>
+                <div><ConfChip c={c.confidence} /></div>
+                <div>
+                  <div style={{ fontSize: 14.5 }}>{c.claim}</div>
+                  {c.source && <a className="mono" style={{ fontSize: 12 }} href={c.source} target="_blank" rel="noreferrer">{c.source.replace(/^https?:\/\//, "").slice(0, 80)}</a>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {probes && probes.length > 0 && (
+        <section style={{ marginTop: 44 }}>
+          <h2 style={{ fontSize: 26 }}>Tested: dummy-client probes</h2>
+          <p style={{ color: "var(--ink-2)", fontSize: 14.5, marginTop: 6 }}>
+            We sent requests with made-up credentials to the provider&apos;s public OAuth endpoints (no account, no real client) on 4 December 2026. Rerun them with scripts/probe.sh.
+          </p>
+          <div className="panel" style={{ marginTop: 14 }}>
+            {probes.map((p, i) => (
+              <div key={i} style={{ padding: "14px 24px", borderTop: i === 0 ? "none" : "1px solid var(--line)", fontSize: 14.5 }}>
+                <div style={{ fontWeight: 600 }}>{p.label}</div>
+                <div className="mono" style={{ fontSize: 12, marginTop: 4 }}>{p.request}</div>
+                <div className="mono" style={{ fontSize: 12, marginTop: 2 }}>-&gt; {p.observed}</div>
+                <div style={{ marginTop: 6 }}><strong>Shows:</strong> {p.shows}</div>
+                <div style={{ color: "var(--ink-2)" }}><strong>Does not show:</strong> {p.doesNotShow}</div>
               </div>
             ))}
           </div>
@@ -183,7 +291,7 @@ export default function GuideView({ guide, sources, verification, composio, gene
           <ul style={{ marginTop: 10, display: "grid", gap: 8, fontSize: 15, paddingLeft: 0, listStyle: "none" }}>
             {sources.map((s, i) => (
               <li key={i}>
-                <a href={s.url} target="_blank" rel="noreferrer">{s.title}</a>
+                {!generated && <><ConfChip c={s.confidence || "docs"} />{" "}</>}<a href={s.url} target="_blank" rel="noreferrer">{s.title}</a>
                 <span className="mono" style={{ fontSize: 12, color: "var(--ink-2)", marginLeft: 8 }}>{s.url.replace(/^https?:\/\//, "").slice(0, 70)}</span>
               </li>
             ))}

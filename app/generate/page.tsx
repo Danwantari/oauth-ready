@@ -2,7 +2,7 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import GuideView from "@/components/GuideView";
-import { GeneratedGuide, Source } from "@/lib/types";
+import { ResearchOutcome } from "@/lib/types";
 
 const PHASES = [
   "Searching for the provider's official OAuth documentation",
@@ -11,12 +11,7 @@ const PHASES = [
   "Writing the guide and listing what is uncertain",
 ];
 
-interface Result {
-  guide: GeneratedGuide;
-  sources: Source[];
-  generatedAt: string;
-  model: string;
-}
+type Result = ResearchOutcome;
 
 function GenerateInner() {
   const params = useSearchParams();
@@ -117,7 +112,23 @@ function GenerateInner() {
         </div>
       )}
 
-      {result && (
+      {result && result.outcome !== "guide" && (
+        <div className="note" style={{ marginTop: 32, maxWidth: 700 }}>
+          <strong>
+            {result.outcome === "no_oauth"
+              ? "No third-party OAuth found for this app."
+              : result.outcome === "not_found"
+              ? "The agent could not find a real product by that name."
+              : "Not enough official documentation to write a guide."}
+          </strong>
+          <p style={{ marginTop: 6 }}>{result.explanation}</p>
+          <p style={{ marginTop: 6, fontSize: 14 }}>
+            No guide was written, on purpose. Check the spelling or try the product&apos;s website address.
+          </p>
+        </div>
+      )}
+
+      {result && result.outcome === "guide" && (
         <div style={{ marginTop: 40 }}>
           <GuideView
             guide={result.guide}

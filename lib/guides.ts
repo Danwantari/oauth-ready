@@ -1,8 +1,11 @@
-import { Guide } from "./types";
+import { Guide, GuideExtras } from "./types";
+import { extras } from "./guide-extras";
+
+type GuideBase = Omit<Guide, keyof GuideExtras>;
 
 const CHECKED = "4 December 2026";
 
-const github: Guide = {
+const github: GuideBase = {
   slug: "github",
   name: "GitHub",
   category: "Code hosting",
@@ -73,7 +76,7 @@ const github: Guide = {
   ],
 };
 
-const slack: Guide = {
+const slack: GuideBase = {
   slug: "slack",
   name: "Slack",
   category: "Team chat",
@@ -153,7 +156,7 @@ const slack: Guide = {
   ],
 };
 
-const notion: Guide = {
+const notion: GuideBase = {
   slug: "notion",
   name: "Notion",
   category: "Docs and knowledge",
@@ -223,7 +226,7 @@ const notion: Guide = {
   ],
 };
 
-const google: Guide = {
+const google: GuideBase = {
   slug: "google",
   name: "Google",
   category: "Email, calendar and files",
@@ -302,7 +305,7 @@ const google: Guide = {
   ],
 };
 
-const linkedin: Guide = {
+const linkedin: GuideBase = {
   slug: "linkedin",
   name: "LinkedIn",
   category: "Professional network",
@@ -373,7 +376,7 @@ const linkedin: Guide = {
   ],
 };
 
-export const guides: Guide[] = [github, slack, notion, google, linkedin];
+export const guides: Guide[] = [github, slack, notion, google, linkedin].map((g) => ({ ...g, ...extras[g.slug] }));
 
 export function getGuide(slug: string): Guide | undefined {
   return guides.find((g) => g.slug === slug);
