@@ -125,7 +125,7 @@ export default function MethodPage() {
       <section>
         <h2 style={{ fontSize: 24, marginTop: 36 }}>How the live research agent works</h2>
         <ol style={{ marginTop: 10, paddingLeft: 22, display: "grid", gap: 10 }}>
-          <li><strong>Phase 1 - investigate.</strong> The agent searches the live web (Google Search grounding) for the provider&apos;s official OAuth documentation, review policies and marketplace rules, and collects the pages it used.</li>
+          <li><strong>Phase 1 - investigate.</strong> The agent searches the live web (Groq&apos;s built-in browser_search, or Google Search grounding when a Gemini key is used) for the provider&apos;s official OAuth documentation, review policies and marketplace rules, and collects the pages it used.</li>
           <li><strong>Phase 2 - structure.</strong> A second pass turns that research into the same guide format as the library: effort, waits, steps, agent-vs-you split, blockers.</li>
           <li><strong>Citations, then scepticism.</strong> The generated guide lists every source the agent used and a section titled <em>what the agent was not sure about</em>. Generated guides are labelled as unverified drafts until a human checks the load-bearing claims.</li>
         </ol>

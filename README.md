@@ -12,7 +12,7 @@ Developers building agents that need their users to connect apps. Two moments: b
 ## Run it
 
     npm install
-    cp .env.example .env.local   # add GEMINI_API_KEY from https://aistudio.google.com/apikey
+    cp .env.example .env.local   # add GROQ_API_KEY from https://console.groq.com/keys (or GEMINI_API_KEY from https://aistudio.google.com/apikey)
     npm run dev
 
 The library works without a key. Only live research needs it. The key stays server-side (app/api/research) and is never committed. No credentials are in this repo.
@@ -20,15 +20,16 @@ The library works without a key. Only live research needs it. The key stays serv
 ## What is in it
 - **Library:** GitHub, Slack, Notion, Google, LinkedIn, chosen to span "minutes, no approval" to "weeks of review".
 - **Each guide:** effort, hands-on time, provider wait with who states the figure, Do now / Do after / Do while waiting, steps tagged agent / you / shared, blockers, "if you later change your mind" with costs, Composio managed-OAuth note, a tested / sourced / uncertain panel, a verification log, and sources with confidence tags (from docs / from developer reports / not sure).
-- **Live research (/generate):** Gemini with Google Search grounding. Step 1 decides whether the app is real and offers OAuth, and researches official docs. Step 2 structures the result into the same guide format, with a confidence tag and source link on each claim. If the name is unknown or the app has no OAuth, it says so and writes no guide.
+- **Live research (/generate):** a two-step agent. Step 1 researches the provider's official docs on the live web (Groq `openai/gpt-oss-120b` with its built-in `browser_search` tool; Gemini with Google Search grounding if a Gemini key is set instead) and decides whether the app is real and offers OAuth. Step 2 is a plain JSON call with no search that structures the notes into the same guide format, with a confidence tag and source link on each claim. If the name is unknown or the app has no OAuth, it says so and writes no guide.
 - **Probes:** `scripts/probe.sh` sends made-up credentials to public OAuth endpoints and prints the answers. See "What we tested".
 
 ## What we tested, what is sourced, what is uncertain
 - **Tested:** the dummy-client probes (run 4 Dec 2026). They show the endpoints are live and how they reject an unknown client: GitHub 404, Notion 401 invalid_client, Google 401 "client not found", Slack and LinkedIn complain about the code first. They do not show anything about review, scopes or limits.
 - **Sourced:** setup steps, review stages and durations come from each provider's official docs, read 4 Dec 2026. Every load-bearing claim is in the guide's verification log with a link.
 - **Corrected along the way:** Slack's review is weeks, not days. LinkedIn is not "all partner approval", three permissions are open. Composio's managed-auth summary page did not list GitHub or Google, but the per-toolkit pages say managed OAuth is available, so we fixed our notes.
+- **Tested live (4 Dec 2026):** the research agent ran against a real Groq key on Dropbox, Spotify, Zoom and Asana, plus a made-up name ("Zorblax Quantum Mailer"), which it correctly refused. We then checked its claims against the official docs: it got Dropbox's 500-user dev cap and 50-user two-week clock, Spotify's quota-extension review ("up to six weeks"), Asana's one-week first response, and Zoom's review stages right. It also got things wrong: it repeated an outdated 25-user Spotify dev cap (now 5), missed that Spotify quota extensions are organization-only since May 2025, invented a 5-business-day Zoom SLA (labelled "unsure"), and attributed two Asana claims to the console URL instead of the docs page that actually states them.
 - **Uncertain:** LinkedIn partner timelines are not published. Whether adding a Google scope later needs a new review was not confirmed. Review times are provider-stated maximums, not measured.
-- **Not done:** live generation has not run against a real key yet; no real OAuth app was created or submitted.
+- **Not done:** no real OAuth app was created or submitted; generated guides are checked by a human only on the claims above.
 
 ## Key decisions
 - Approval is split by scope, listing and account. The developer's question is "what will block me", not "is there approval".
@@ -47,4 +48,4 @@ The library works without a key. Only live research needs it. The key stays serv
 - Library guides come from official documentation read on 4 Dec 2026. No real OAuth apps were created or submitted for review.
 - Review times are providers' stated maximums, not measured.
 - Composio managed-OAuth status was checked per toolkit page (github, slack, notion, gmail, googlecalendar, googledrive, linkedin) on 4 Dec 2026; the pages can change.
-- Generated guides are not saved. Free-tier Gemini quota applies. A confidence tag on a generated claim means the agent attached a source link, not that we checked it.
+- Generated guides are not saved. Free-tier Groq (or Gemini) quota applies; Gemini's search grounding returned HTTP 429 on the free tier during testing, which is why Groq is the default. A confidence tag on a generated claim means the agent attached a source link, not that we checked it.

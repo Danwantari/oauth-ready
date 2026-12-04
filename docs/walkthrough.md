@@ -30,7 +30,7 @@ OAuth Ready: Next.js site. Library of 5 guides + live research page + method pag
 Why these five: they span minutes to months, so one mental model transfers to the next 95.
 
 ## 4. How live research works
-Type an app. Server calls Gemini with Google Search grounding. Phase 1: research official docs, answer 7 fixed questions, collect source URLs. Phase 2: convert notes into the guide schema. Anything the docs did not state goes in "uncertain". Output is labelled unverified with sources.
+Type an app. Server calls Groq (openai/gpt-oss-120b) with its built-in browser_search tool. Phase 1: research official docs, answer 7 fixed questions, collect source URLs. Phase 2: a plain JSON call with no search converts notes into the guide schema. Anything the docs did not state goes in "uncertain". Output is labelled unverified with sources. Tested live on Dropbox, Spotify, Zoom, Asana and a made-up name; claims then checked against official docs (matches and misses are in the README's tested list).
 
 ## 5. How we verified
 Library facts came from official docs read 4 Dec 2026, each with a source URL in the verification log. Statuses: verified, corrected (research changed an assumption, e.g. Slack review is weeks not days), learned (non-obvious finding), unverified (stated honestly).
@@ -43,7 +43,7 @@ Honest limit: we did not create real OAuth apps or submit reviews. Say that firs
 - Why these 5? Spread of difficulty; each teaches a different blocker type.
 - How do you know it's accurate? Official docs, per-claim source and date, corrections logged, unknowns marked.
 - What if the live agent is wrong? It is labelled unverified, lists sources and doubts; next step is human check of load-bearing claims or a second verifier pass.
-- Why Gemini? Free tier, built-in search grounding with citations. Swappable.
+- Why Groq? Free tier, built-in browser_search tool with citations. Gemini with Google Search grounding is the fallback and is swappable via RESEARCH_PROVIDER, but Gemini's free-tier search quota returned 429 throughout testing, so Groq is the default.
 - How would you reach 100 apps? Seed from Composio's managed catalog, agent drafts, human verifies the review-time claims, re-check on a schedule.
 - What would you measure? Guide-to-completed-setup rate, support questions per provider, time-to-first-connection.
 - What did you not do? Real setups, measured approval times. Say it plainly.

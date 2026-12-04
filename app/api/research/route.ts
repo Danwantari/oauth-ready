@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { researchApp, hasKey } from "@/lib/gemini";
+import { researchApp, hasKey } from "@/lib/research";
 
 
 export async function POST(req: NextRequest) {
@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
       {
         error: "no-key",
         message:
-          "GEMINI_API_KEY is not set. Create a free key at https://aistudio.google.com/apikey, add GEMINI_API_KEY=... to .env.local, and restart the dev server.",
+          "No research key is set. Add GROQ_API_KEY (https://console.groq.com/keys) or GEMINI_API_KEY (https://aistudio.google.com/apikey) to .env.local and restart the dev server.",
       },
       { status: 503 }
     );

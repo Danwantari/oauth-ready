@@ -1,6 +1,6 @@
 import { GeneratedGuide, Source, ResearchOutcome, Confidence } from "./types";
 
-const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.1-flash-lite";
 const KEY = process.env.GEMINI_API_KEY;
 
 interface GeminiResponse {
@@ -49,7 +49,7 @@ function sourcesOf(r: GeminiResponse): Source[] {
   return out;
 }
 
-const RESEARCH_PROMPT = (query: string) => `You are researching how a developer creates and gets approval for an OAuth app with a specific software provider, so they can let users connect that app to an AI agent.
+export const RESEARCH_PROMPT = (query: string) => `You are researching how a developer creates and gets approval for an OAuth app with a specific software provider, so they can let users connect that app to an AI agent.
 
 The provider the user asked about: "${query}"
 (If this looks like a website, identify the product behind it first.)
@@ -73,7 +73,7 @@ If FOUND, using web search find the provider's OFFICIAL documentation and answer
 Rules: prefer official sources over blogs. Put the source URL in brackets after every fact, and mark it [official] or [developer report]. Quote numbers exactly. If the docs do not state something, write "not stated". Never fill a gap with a guess.`;
 
 const STR_ARR = { type: "ARRAY", items: { type: "STRING" } };
-const GUIDE_SCHEMA = {
+export const GUIDE_SCHEMA = {
   type: "OBJECT",
   properties: {
     outcome: { type: "STRING", enum: ["guide", "no_oauth", "not_found"] },
@@ -159,42 +159,10 @@ const GUIDE_SCHEMA = {
   required: ["outcome", "explanation"],
 };
 
-export function hasKey(): boolean {
-  return Boolean(KEY);
-}
+export const now = () => new Date().toLocaleString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
-const now = () => new Date().toLocaleString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-
-export async function researchApp(query: string): Promise<ResearchOutcome> {
-  // Phase 1: grounded web research
-  const research = await callGemini({
-    contents: [{ role: "user", parts: [{ text: RESEARCH_PROMPT(query) }] }],
-    tools: [{ google_search: {} }],
-    generationConfig: { temperature: 0.2 },
-  });
-  const notes = textOf(research);
-  const sources = sourcesOf(research);
-  if (!notes.trim()) throw new Error("The research phase returned no findings.");
-  const base = { sources, generatedAt: now(), model: MODEL };
-
-  // The research step decides first whether there is anything to write a guide about.
-  const flag = notes.match(/OUTCOME:\s*(FOUND|NO_OAUTH|NOT_FOUND)/i)?.[1]?.toUpperCase();
-  if (flag === "NO_OAUTH" || flag === "NOT_FOUND") {
-    return {
-      outcome: flag === "NO_OAUTH" ? "no_oauth" : "not_found",
-      explanation: notes.replace(/OUTCOME:[^\n]*\n?/i, "").trim().slice(0, 900),
-      ...base,
-    };
-  }
-
-  // Phase 2: structure the research into the guide format
-  const structured = await callGemini({
-    contents: [
-      {
-        role: "user",
-        parts: [
-          {
-            text: `Turn the research notes below into JSON for a developer who wants to create and get approval for an OAuth app with this provider. Match the schema. Plain, practical tone.
+export function structurePrompt(notes: string): string {
+  return `Turn the research notes below into JSON for a developer who wants to create and get approval for an OAuth app with this provider. Match the schema. Plain, practical tone.
 Rules:
 - Use only what the notes say. If something is "not stated", put it in "uncertain" and tag any related claim "unsure". Never invent durations, limits or steps.
 - Every claim gets a confidence tag: "docs" only when the notes mark the source [official]; "developers" when only [developer report] sources say it; otherwise "unsure". Copy the URL from the notes into "source".
@@ -202,20 +170,26 @@ Rules:
 - If the notes show this is not a real provider or has no OAuth for third-party developers, set outcome to not_found or no_oauth, explain, and leave the guide fields out.
 
 RESEARCH NOTES:
-${notes}`,
-          },
-        ],
-      },
-    ],
-    generationConfig: { responseMimeType: "application/json", responseSchema: GUIDE_SCHEMA, temperature: 0.1 },
-  });
+${notes}`;
+}
 
-  let raw: Partial<GeneratedGuide> & { outcome?: string; explanation?: string };
-  try {
-    raw = JSON.parse(textOf(structured));
-  } catch {
-    throw new Error("The agent returned malformed JSON. Try again.");
-  }
+export function notFoundFlag(notes: string): "no_oauth" | "not_found" | null {
+  const flag = notes.match(/OUTCOME:\s*(FOUND|NO_OAUTH|NOT_FOUND)/i)?.[1]?.toUpperCase();
+  return flag === "NO_OAUTH" ? "no_oauth" : flag === "NOT_FOUND" ? "not_found" : null;
+}
+
+export function stripFlag(notes: string): string {
+  return notes.replace(/OUTCOME:[^\n]*\n?/i, "").trim().slice(0, 900);
+}
+
+export type RawGuide = Partial<GeneratedGuide> & { outcome?: string; explanation?: string };
+
+export function buildOutcome(
+  raw: RawGuide,
+  sources: Source[],
+  base: { sources: Source[]; generatedAt: string; model: string },
+  query: string
+): ResearchOutcome {
   if (raw.outcome === "no_oauth" || raw.outcome === "not_found") {
     return { outcome: raw.outcome, explanation: raw.explanation || "No guide could be written.", ...base };
   }
@@ -264,4 +238,34 @@ ${notes}`,
     claims,
   };
   return { outcome: "guide", guide, ...base };
+}
+
+export function hasGeminiKey(): boolean {
+  return Boolean(KEY);
+}
+
+export async function researchGemini(query: string): Promise<ResearchOutcome> {
+  const research = await callGemini({
+    contents: [{ role: "user", parts: [{ text: RESEARCH_PROMPT(query) }] }],
+    tools: [{ google_search: {} }],
+    generationConfig: { temperature: 0.2 },
+  });
+  const notes = textOf(research);
+  const sources = sourcesOf(research);
+  if (!notes.trim()) throw new Error("The research phase returned no findings.");
+  const base = { sources, generatedAt: now(), model: MODEL };
+  const flag = notFoundFlag(notes);
+  if (flag) return { outcome: flag, explanation: stripFlag(notes), ...base };
+
+  const structured = await callGemini({
+    contents: [{ role: "user", parts: [{ text: structurePrompt(notes) }] }],
+    generationConfig: { responseMimeType: "application/json", responseSchema: GUIDE_SCHEMA, temperature: 0.1 },
+  });
+  let raw: RawGuide;
+  try {
+    raw = JSON.parse(textOf(structured));
+  } catch {
+    throw new Error("The agent returned malformed JSON. Try again.");
+  }
+  return buildOutcome(raw, sources, base, query);
 }
