@@ -1,0 +1,33 @@
+import { NextRequest, NextResponse } from "next/server";
+import { researchApp, hasKey } from "@/lib/gemini";
+
+
+export async function POST(req: NextRequest) {
+  let query = "";
+  try {
+    const body = await req.json();
+    query = String(body?.query || "").trim();
+  } catch {
+    return NextResponse.json({ error: "Send JSON with a query field." }, { status: 400 });
+  }
+  if (!query || query.length > 200) {
+    return NextResponse.json({ error: "Give an app name or website (max 200 characters)." }, { status: 400 });
+  }
+  if (!hasKey()) {
+    return NextResponse.json(
+      {
+        error: "no-key",
+        message:
+          "GEMINI_API_KEY is not set. Create a free key at https://aistudio.google.com/apikey, add GEMINI_API_KEY=... to .env.local, and restart the dev server.",
+      },
+      { status: 503 }
+    );
+  }
+  try {
+    const result = await researchApp(query);
+    return NextResponse.json(result);
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : "Research failed.";
+    return NextResponse.json({ error: "research-failed", message: msg }, { status: 502 });
+  }
+}

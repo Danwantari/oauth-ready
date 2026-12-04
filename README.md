@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# OAuth Ready
 
-## Getting Started
+A field guide to provider OAuth apps. Pick an app, see how hard setup is, how long the provider's approval takes, what can block you, and which steps an agent can do versus the developer. Type any app name or site and an agent researches it live and writes the same kind of guide.
 
-First, run the development server:
+Built for the Composio APM (integrations) take-home.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Run it
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+    npm install
+    cp .env.example .env.local   # add GEMINI_API_KEY from https://aistudio.google.com/apikey
+    npm run dev
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The library works without a key. Only live research needs it. The key stays server-side (app/api/research) and is never committed.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## What is in it
 
-## Learn More
+- Library: GitHub, Slack, Notion, Google, LinkedIn. Chosen to span "minutes, no approval" to "weeks of review".
+- Each guide: effort, hands-on time, provider wait, setup steps tagged agent/you/shared, requirements, gotchas, blocker playbook, Composio managed-OAuth note, verification log, sources.
+- Live research (/generate): Gemini with Google Search grounding. Phase 1 researches official docs with citations, phase 2 structures the result into the guide schema. Output is labelled unverified and lists what the agent was unsure about.
 
-To learn more about Next.js, take a look at the following resources:
+## Key decisions
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Approval is split by scope, listing and account. The question developers have is "what will block me", not "is there approval".
+- Every load-bearing claim has a source URL and check date. Corrections found during research are kept visible.
+- Unknowns are labelled unverified, never filled in.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Limitations
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Library guides come from official documentation read on 4 Dec 2026. No real OAuth apps were created or submitted for review.
+- Review times are providers' stated maximums, not measured.
+- Composio managed-catalog status for Gmail and Calendar is unverified (not in the fetched list).
+- Generated guides are not saved. Free-tier Gemini quota applies.

@@ -1,0 +1,80 @@
+export const metadata = { title: "How guides are made - OAuth Ready" };
+
+export default function MethodPage() {
+  return (
+    <div className="wrap" style={{ paddingTop: 48, maxWidth: 820 }}>
+      <div className="kicker">Method</div>
+      <h1 style={{ fontSize: 38, margin: "8px 0 18px" }}>How these guides are made</h1>
+
+      <section>
+        <h2 style={{ fontSize: 24, marginTop: 28 }}>The question we set out to answer</h2>
+        <p style={{ marginTop: 8 }}>
+          A developer building an AI agent wants their users to connect an app. Before launch, they may need
+          to create an OAuth app with that provider and get it approved. Today that means piecing together
+          documentation and emailing providers, with no way to tell whether setup takes an hour or involves
+          weeks of waiting. These guides exist to answer one question before you commit: <em>what am I actually
+          signing up for?</em>
+        </p>
+      </section>
+
+      <section>
+        <h2 style={{ fontSize: 24, marginTop: 36 }}>Why these five apps</h2>
+        <p style={{ marginTop: 8 }}>
+          The long-term goal is a library of 100 OAuth apps. For this take-home we picked five that span the
+          whole difficulty spectrum, because the spectrum is the product:
+        </p>
+        <ul style={{ marginTop: 10, paddingLeft: 22, display: "grid", gap: 10 }}>
+          <li><strong>GitHub</strong> - the floor. No approval exists at all. Proof that some integrations really are an afternoon.</li>
+          <li><strong>Notion</strong> - OAuth works instantly; the only review is an optional marketplace listing. Teaches the difference between <em>working</em> and <em>listed</em>.</li>
+          <li><strong>LinkedIn</strong> - three permissions are self-serve; everything valuable is partner-gated. Teaches that approval can be about <em>which scopes</em>, not the app itself.</li>
+          <li><strong>Google</strong> - layered reviews: automated brand check, manual sensitive-scope review with a demo video, security assessment for restricted scopes. The process-heavy middle.</li>
+          <li><strong>Slack</strong> - the ceiling. Instant for your own workspace, up to ten weeks of functional review to be listed publicly, plus a 10-active-workspace prerequisite.</li>
+        </ul>
+        <p style={{ marginTop: 10 }}>
+          A developer who understands these five has a mental model that transfers to provider number six and sixty.
+        </p>
+      </section>
+
+      <section>
+        <h2 style={{ fontSize: 24, marginTop: 36 }}>How each guide is researched</h2>
+        <ol style={{ marginTop: 10, paddingLeft: 22, display: "grid", gap: 10 }}>
+          <li><strong>Official docs first.</strong> Setup steps, review requirements and timelines come from the provider&apos;s own documentation, never from blog posts. Every guide links its sources.</li>
+          <li><strong>Per-claim verification.</strong> Load-bearing claims (approval requirements, wait times, prerequisites) are logged in the verification log with a source URL and the date checked.</li>
+          <li><strong>Corrections are kept, not hidden.</strong> When research contradicted what we first believed - for example, that Slack&apos;s review takes days - the correction is logged in the open. That record is part of the guide&apos;s value.</li>
+          <li><strong>Uncertainty is labelled.</strong> Anything we could not confirm is marked <em>unverified</em> with a note, instead of being presented as fact.</li>
+        </ol>
+        <p style={{ marginTop: 10 }}>
+          Honest limitation: for this take-home we did not create real OAuth apps or submit anything for review,
+          since that requires personal accounts, real products and credentials. Where a claim rests on docs
+          rather than a live attempt, the guide says so. The research agent (try it on the{" "}
+          <a href="/generate">Research an app</a> page) is the live demonstration of agents investigating a provider.
+        </p>
+      </section>
+
+      <section>
+        <h2 style={{ fontSize: 24, marginTop: 36 }}>How the live research agent works</h2>
+        <ol style={{ marginTop: 10, paddingLeft: 22, display: "grid", gap: 10 }}>
+          <li><strong>Phase 1 - investigate.</strong> The agent searches the live web (Google Search grounding) for the provider&apos;s official OAuth documentation, review policies and marketplace rules, and collects the pages it used.</li>
+          <li><strong>Phase 2 - structure.</strong> A second pass turns that research into the same guide format as the library: effort, waits, steps, agent-vs-you split, blockers.</li>
+          <li><strong>Citations, then scepticism.</strong> The generated guide lists every source the agent used and a section titled <em>what the agent was not sure about</em>. Generated guides are labelled as unverified drafts until a human checks the load-bearing claims.</li>
+        </ol>
+      </section>
+
+      <section>
+        <h2 style={{ fontSize: 24, marginTop: 36 }}>What 100 apps would take</h2>
+        <ul style={{ marginTop: 10, paddingLeft: 22, display: "grid", gap: 10 }}>
+          <li>Seed the list from Composio&apos;s managed OAuth catalog and toolkit pages - it already identifies which providers need you to bring your own OAuth app.</li>
+          <li>Run the research agent per provider to produce a draft guide, then verify the load-bearing claims against the linked sources before publishing.</li>
+          <li>For the highest-stakes providers, attempt the real setup with sandbox accounts and record where docs and reality diverge.</li>
+          <li>Stamp every guide with a check date and re-verify on a schedule - review policies change.</li>
+        </ul>
+      </section>
+
+      <section className="note" style={{ marginTop: 36 }}>
+        <strong>Known limitations.</strong> Review timelines are the providers&apos; stated maximums, not measured
+        averages. Live-generated guides depend on a free-tier LLM quota and on search results being available.
+        Generated guides are not persisted between deployments. All documentation is in English.
+      </section>
+    </div>
+  );
+}
