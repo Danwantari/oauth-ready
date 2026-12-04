@@ -18,6 +18,44 @@ export default function MethodPage() {
       </section>
 
       <section>
+        <h2 style={{ fontSize: 24, marginTop: 36 }}>Three layers people mix up</h2>
+        <ol style={{ marginTop: 10, paddingLeft: 22, display: "grid", gap: 10 }}>
+          <li><strong>The provider OAuth app.</strong> A registration you create inside Slack, GitHub, Google and so on. It holds a client ID and secret, a redirect URL and the permissions (scopes) you ask for. The provider may review it. This is the thing these guides are about.</li>
+          <li><strong>The developer&apos;s integration.</strong> Your agent product, which uses that OAuth app to send users to the provider and to store and use the tokens it gets back.</li>
+          <li><strong>The users&apos; connections.</strong> Each end user clicking Allow on the provider&apos;s consent screen. One OAuth app, many connections. The consent screen shows the OAuth app&apos;s name and review status, so an unreviewed app shows warnings to every user.</li>
+        </ol>
+        <p style={{ marginTop: 10 }}>
+          The wait for approval sits at layer one but is felt at layer three: users cannot connect cleanly until the provider app is ready.
+        </p>
+      </section>
+
+      <section>
+        <h2 style={{ fontSize: 24, marginTop: 36 }}>Where we started: the managed OAuth app directory</h2>
+        <p style={{ marginTop: 8 }}>
+          Composio runs managed OAuth apps for many providers, so for those a developer can skip creating
+          their own. We read the directory and then each toolkit page (checked 4 Dec 2026). What we learned:
+        </p>
+        <ul style={{ marginTop: 10, paddingLeft: 22, display: "grid", gap: 10 }}>
+          <li>Managed OAuth is available for all five of our providers: GitHub, Slack, Notion, Google (Gmail, Calendar, Drive) and LinkedIn. So the best advice for an agent builder is often &quot;use a managed app first, bring your own later&quot;.</li>
+          <li>Bring-your-own still matters: when you want your own name on the consent screen, your own scopes, your own rate limits, or when the user asks for it. Then everything in the guide applies.</li>
+          <li>The directory summary page was incomplete. It did not list GitHub or Gmail, but the toolkit pages do. We first got this wrong and corrected it in the verification log.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2 style={{ fontSize: 24, marginTop: 36 }}>Product decisions, and what we chose not to build</h2>
+        <ul style={{ marginTop: 10, paddingLeft: 22, display: "grid", gap: 10 }}>
+          <li><strong>Decision: effort and wait are shown separately.</strong> Hands-on time and provider wait are different things, and the second is the one that surprises people.</li>
+          <li><strong>Decision: every step is tagged agent, you or shared.</strong> That answers &quot;what can an agent do and where do I take over&quot; directly.</li>
+          <li><strong>Decision: evidence is visible.</strong> Each guide has a verification log, and generated guides say what the agent was unsure about.</li>
+          <li><strong>Decision: five varied apps over fifty shallow ones.</strong> The brief says a few varied apps are enough, and depth shows judgment.</li>
+          <li><strong>Not built: real OAuth app creation or submissions.</strong> They need personal accounts and real products. We say so instead of faking it.</li>
+          <li><strong>Not built: accounts, saved guides, a database or email alerts.</strong> Not needed to prove the idea.</li>
+          <li><strong>Not built: auto-published generated guides.</strong> They stay labelled drafts until a human checks the key claims.</li>
+        </ul>
+      </section>
+
+      <section>
         <h2 style={{ fontSize: 24, marginTop: 36 }}>Why these five apps</h2>
         <p style={{ marginTop: 8 }}>
           The long-term goal is a library of 100 OAuth apps. For this take-home we picked five that span the

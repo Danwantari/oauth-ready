@@ -28,5 +28,5 @@ The library works without a key. Only live research needs it. The key stays serv
 
 - Library guides come from official documentation read on 4 Dec 2026. No real OAuth apps were created or submitted for review.
 - Review times are providers' stated maximums, not measured.
-- Composio managed-catalog status for Gmail and Calendar is unverified (not in the fetched list).
+- Composio managed-OAuth status was checked per toolkit page (github, slack, notion, gmail, googlecalendar, googledrive, linkedin) on 4 Dec 2026; the pages can change.
 - Generated guides are not saved. Free-tier Gemini quota applies.

@@ -51,3 +51,18 @@ Honest limit: we did not create real OAuth apps or submit reviews. Say that firs
 
 ## 8. Do not
 Do not claim you tested real approvals. Do not quote review times as averages (they are stated maximums). Do not say Gmail/Calendar are not managed by Composio as fact (unverified).
+
+
+## Added: the brief's "start by understanding the problem" lines
+Quote: "Understand what a provider OAuth app is and how it relates to a developer's integration and their users' connections. The managed OAuth app directory is a good starting point." and "We care about what you learn and the product decisions you make from it. Choose a focused scope and explain why it addresses the developer's problem."
+
+Three layers, in one breath: (1) the provider OAuth app is the registration at Slack/Google/etc. with client ID, secret, redirect URL, scopes, and possibly a review. (2) Your integration is the agent product that uses it. (3) Users' connections are each person clicking Allow. One app, many connections. The review wait is at layer 1 but hurts at layer 3 (warning screens, user caps).
+
+Managed directory: Composio runs managed apps, so builders can often skip layer 1. Per-toolkit pages say managed OAuth is available for all five of our apps (checked 4 Dec). The summary page was incomplete; I first marked GitHub "no" and Google "unverified", then corrected both. Bring-your-own is still needed for your own branding, scopes and limits.
+
+Decisions: show effort and wait separately; tag steps agent/you/shared; visible evidence log; five varied apps over many shallow ones. Not built: real submissions, accounts or database, auto-published generated guides.
+
+Likely follow-ups:
+- "Why is managed OAuth not the whole answer?" Branding on the consent screen, custom scopes, rate limits, and control.
+- "What would you do with more time?" Seed 100 apps from the directory, run the agent per app, verify, re-check on a schedule, and try real setups in sandboxes.
+- "What did you get wrong?" GitHub and Google managed status. I fixed it by reading the per-toolkit pages.
