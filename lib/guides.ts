@@ -54,8 +54,8 @@ const github: Guide = {
     { symptom: "The agent needs to work while the user is offline.", fix: "OAuth apps cannot do that. Rebuild the integration as a GitHub App, which can act independently with its own installation tokens." },
   ],
   composio: {
-    managed: "no",
-    note: "GitHub does not appear in Composio's managed OAuth catalog (checked 4 Dec 2026), so you register this app yourself and hand Composio the client ID and secret through a custom auth config. Setup is so quick that this barely matters.",
+    managed: "yes",
+    note: "Composio's GitHub toolkit page says managed OAuth is available (checked 4 Dec 2026, docs.composio.dev/toolkits/github), so for an agent you can skip registering this app and let users authorize Composio's app. Register your own when you want your name on the consent screen.",
   },
   verification: {
     checkedAt: CHECKED,
@@ -148,6 +148,8 @@ const slack: Guide = {
     { title: "Slack Marketplace review process - Slack docs", url: "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide/" },
     { title: "Slack API: Applications (app console)", url: "https://api.slack.com/apps" },
     { title: "Managed OAuth apps - Composio docs", url: "https://docs.composio.dev/toolkits/managed-auth" },
+    { title: "Gmail toolkit - Composio docs", url: "https://docs.composio.dev/toolkits/gmail" },
+    { title: "Google Calendar toolkit - Composio docs", url: "https://docs.composio.dev/toolkits/googlecalendar" },
   ],
 };
 
@@ -279,8 +281,8 @@ const google: Guide = {
     { symptom: "You edited the consent screen mid-review.", fix: "Branding is locked during review. Cancel the verification, edit, and resubmit - or wait it out." },
   ],
   composio: {
-    managed: "partial",
-    note: "Composio's managed catalog (checked 4 Dec 2026) includes Google toolkits like Maps, Photos, Slides and Tasks, but Gmail and Calendar do not appear in the managed list - the scopes most agent builders want. Expect to bring your own verified OAuth app for those; confirm on the specific toolkit page before you plan around it.",
+    managed: "yes",
+    note: "Composio's Gmail, Google Calendar and Google Drive toolkit pages each say managed OAuth is available (checked 4 Dec 2026). Users can authorize Composio's Google app, which sidesteps the verification wait for the managed route. If you bring your own Google app instead, everything above applies.",
   },
   verification: {
     checkedAt: CHECKED,
@@ -290,7 +292,7 @@ const google: Guide = {
       { claim: "Restricted scopes require a security assessment, and apps using them re-verify annually.", status: "verified", source: "https://support.google.com/cloud/answer/9110914" },
       { claim: "Getting verified is one review.", status: "corrected", note: "It is at least two separate tracks - an automated brand check and a manual sensitive/restricted scope review - with different timelines. Guides that quote a single duration are mixing them up.", source: "https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification" },
       { claim: "Testing mode caps at 100 test users, shows an unverified warning, and shortens refresh token lifetime.", status: "verified", source: "https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification" },
-      { claim: "Whether Gmail and Calendar toolkits have Composio-managed OAuth apps.", status: "unverified", note: "They were absent from the managed-auth catalog list we fetched; the catalog says to confirm per toolkit page or via the API.", source: "https://docs.composio.dev/toolkits/managed-auth" },
+      { claim: "Gmail, Calendar and Drive have Composio-managed OAuth.", status: "verified", note: "Earlier the managed-auth list did not show them; the per-toolkit pages do say available.", source: "https://docs.composio.dev/toolkits/gmail" },
     ],
   },
   sources: [
