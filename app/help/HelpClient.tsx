@@ -6,6 +6,18 @@ interface Source {
   url: string;
 }
 
+// Render the answer's minimal markdown (**bold**, `code`, line breaks) without a dependency.
+function renderAnswer(text: string) {
+  return text.split("\n").map((line, i) => {
+    const parts = line.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((p, j) => {
+      if (p.startsWith("**") && p.endsWith("**")) return <strong key={j}>{p.slice(2, -2)}</strong>;
+      if (p.startsWith("`") && p.endsWith("`")) return <code key={j} className="mono" style={{ fontSize: 13 }}>{p.slice(1, -1)}</code>;
+      return p;
+    });
+    return <div key={i} style={{ minHeight: line.trim() ? undefined : 10 }}>{parts}</div>;
+  });
+}
+
 export default function HelpClient({ initialApp, initialContext }: { initialApp: string; initialContext: string }) {
   const [app, setApp] = useState(initialApp);
   const [confirmed, setConfirmed] = useState(Boolean(initialApp));
@@ -128,7 +140,7 @@ export default function HelpClient({ initialApp, initialContext }: { initialApp:
       {answer && (
         <div className="panel panel-pad rise" style={{ marginTop: 28, maxWidth: 760 }}>
           <div className="kicker">The answer, with its sources</div>
-          <div style={{ marginTop: 12, fontSize: 15.5, lineHeight: 1.65, whiteSpace: "pre-wrap" }}>{answer}</div>
+          <div style={{ marginTop: 12, fontSize: 15.5, lineHeight: 1.65 }}>{renderAnswer(answer)}</div>
           {sources.length > 0 && (
             <div style={{ marginTop: 20, borderTop: "1px solid var(--line)", paddingTop: 14 }}>
               <div className="kicker">Pages it opened</div>
