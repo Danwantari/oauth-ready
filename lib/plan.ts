@@ -23,6 +23,7 @@ export interface Plan {
     redirectUrls: string[];
   };
   caveats: string[];
+  mode?: "llm" | "template";
 }
 
 const GOAL_LABEL: Record<Goal, string> = {

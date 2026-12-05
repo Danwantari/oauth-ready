@@ -113,3 +113,19 @@ export async function researchGroq(query: string): Promise<ResearchOutcome> {
   }
   return buildOutcome(raw, sources, base, query);
 }
+
+// Generic JSON call (no tools) for non-research generation, e.g. plans.
+export async function callGroqJSON(system: string, user: string): Promise<unknown> {
+  const r = await callGroq({
+    model: STRUCT_MODEL,
+    reasoning_effort: "low",
+    max_completion_tokens: 6000,
+    temperature: 0.2,
+    response_format: { type: "json_object" },
+    messages: [
+      { role: "system", content: system },
+      { role: "user", content: user },
+    ],
+  });
+  return JSON.parse(r.choices?.[0]?.message?.content || "null");
+}

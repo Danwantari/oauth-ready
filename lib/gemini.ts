@@ -274,3 +274,12 @@ export async function researchGemini(query: string): Promise<ResearchOutcome> {
   }
   return buildOutcome(raw, sources, base, query);
 }
+
+// Generic JSON call (no search) for non-research generation, e.g. plans.
+export async function callGeminiJSON(prompt: string): Promise<unknown> {
+  const r = await callGemini({
+    contents: [{ role: "user", parts: [{ text: prompt }] }],
+    generationConfig: { responseMimeType: "application/json", temperature: 0.2 },
+  });
+  return JSON.parse(textOf(r) || "null");
+}

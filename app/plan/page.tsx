@@ -117,6 +117,11 @@ function PlanInner() {
 
       {plan && (
         <div style={{ marginTop: 36, display: "grid", gap: 28 }}>
+          <p className="mono" style={{ fontSize: 12, color: "var(--ink-2)" }}>
+            {plan.mode === "llm"
+              ? "DRAFTED BY THE AGENT FROM THIS GUIDE'S VERIFIED FACTS ONLY - ANYTHING IT COULD NOT VERIFY IS FLAGGED BELOW"
+              : "OFFLINE TEMPLATE (NO RESEARCH KEY SET) - SET GROQ_API_KEY OR GEMINI_API_KEY FOR THE AGENT-GENERATED VERSION"}
+          </p>
           <section>
             <h2 style={{ fontSize: 24 }}>Ask for exactly these permissions</h2>
             <ul style={{ marginTop: 10, paddingLeft: 20, display: "grid", gap: 8, fontSize: 15 }}>
