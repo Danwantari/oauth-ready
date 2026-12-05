@@ -18,7 +18,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         <Link href="/" className="mono" style={{ fontSize: 12.5 }}>&larr; BACK TO THE LIBRARY</Link>
         <ShareButton />
       </div>
-      <GuideView guide={guide} sources={guide.sources} verification={guide.verification} composio={guide.composio} />
+      <GuideView guide={guide} sources={guide.sources} verification={guide.verification} composio={guide.composio} planHref={`/plan?app=${slug}`} />
       <div className="rule" style={{ marginTop: 56, paddingTop: 24 }}>
         <Link href="/generate">Research an app that is not in the library &rarr;</Link>
       </div>

@@ -69,8 +69,9 @@ If FOUND, using web search find the provider's OFFICIAL documentation and answer
 6. Gotchas: irreversible choices, things commonly done wrong, reasons for rejection.
 7. What common changes later cost: adding scopes, changing the redirect URL, moving to a listed app, changing ownership of the app.
 8. What an AI coding agent could realistically do for the developer and what needs the developer's own account, identity or payment.
+9. Current access-limit and eligibility rules: user caps in development mode, who may apply for production or listing (individuals vs organisations, minimum usage or revenue requirements). These change over time - search for the current page, do not rely on memory, and quote the numbers exactly.
 
-Rules: prefer official sources over blogs. Put the source URL in brackets after every fact, and mark it [official] or [developer report]. Quote numbers exactly. If the docs do not state something, write "not stated". Never fill a gap with a guess.`;
+Rules: prefer official sources over blogs. Put the source URL in brackets after every fact, and mark it [official] or [developer report]. The URL must be the page that actually states the fact - a console, dashboard or homepage URL is not evidence for a policy claim. Quote numbers exactly. If the docs do not state something, write "not stated". Never fill a gap with a guess.`;
 
 const STR_ARR = { type: "ARRAY", items: { type: "STRING" } };
 export const GUIDE_SCHEMA = {
@@ -116,6 +117,8 @@ export const GUIDE_SCHEMA = {
           title: { type: "STRING" },
           detail: { type: "STRING" },
           owner: { type: "STRING", description: "one of: agent, you, both" },
+          url: { type: "STRING", description: "the exact console page or official docs page for this step, copied from the notes" },
+          stuck: { type: "STRING", description: "the most common mistake at this step and its fix, one or two sentences, from the notes' gotchas" },
         },
         required: ["title", "detail", "owner"],
       },
@@ -165,7 +168,9 @@ export function structurePrompt(notes: string): string {
   return `Turn the research notes below into JSON for a developer who wants to create and get approval for an OAuth app with this provider. Match the schema. Plain, practical tone.
 Rules:
 - Use only what the notes say. If something is "not stated", put it in "uncertain" and tag any related claim "unsure". Never invent durations, limits or steps.
-- Every claim gets a confidence tag: "docs" only when the notes mark the source [official]; "developers" when only [developer report] sources say it; otherwise "unsure". Copy the URL from the notes into "source".
+- Every claim gets a confidence tag: "docs" only when the notes mark the source [official] AND the URL is the official docs page that states the claim - never a console, dashboard or homepage URL, and never a page the notes only mention without quoting the fact; "developers" when only [developer report] sources say it; otherwise "unsure". Copy the URL from the notes into "source".
+- Every step gets "url": the console page or official docs page for that exact step, copied from the notes (empty string if the notes give none), and "stuck": the most common mistake at that step and its fix, taken from the notes' gotchas (empty string if none).
+- Include the current access-limit and eligibility rules (development-mode user caps, who may apply for production, organisation requirements) as claims with their sources.
 - timeBasis: label "Stated by provider" only if an official page gives the time figure; "Reported by developers" if only developer posts do; "Not stated by provider" if nobody gives one. Put the URL in timeBasis.url (empty string if none).
 - If the notes show this is not a real provider or has no OAuth for third-party developers, set outcome to not_found or no_oauth, explain, and leave the guide fields out.
 

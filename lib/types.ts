@@ -5,6 +5,8 @@ export interface GuideStep {
   title: string;
   detail: string;
   owner: StepOwner;
+  url?: string;   // the console or docs page for this exact step
+  stuck?: string; // the most common mistake at this step and its fix
 }
 
 export interface VerificationEntry {

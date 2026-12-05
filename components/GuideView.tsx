@@ -9,13 +9,14 @@ interface Props {
   composio?: { managed: "yes" | "no" | "partial"; note: string };
   generated?: { at: string; uncertain?: string[] };
   slug?: string;
+  planHref?: string;
 }
 
 function isGenerated(g: Guide | GeneratedGuide): g is GeneratedGuide {
   return (g as GeneratedGuide).uncertain !== undefined;
 }
 
-export default function GuideView({ guide, sources, verification, composio, generated }: Props) {
+export default function GuideView({ guide, sources, verification, composio, generated, planHref }: Props) {
   const uncertain = isGenerated(guide) ? guide.uncertain : generated?.uncertain;
   const claims = isGenerated(guide) ? guide.claims : undefined;
   const probes: Probe[] | undefined = isGenerated(guide) ? undefined : (guide as Guide).probes;
@@ -74,6 +75,14 @@ export default function GuideView({ guide, sources, verification, composio, gene
             </a>
           )}
         </div>
+        {planHref && (
+          <div style={{ gridColumn: "1 / -1", borderTop: "1px solid var(--line)", paddingTop: 14 }}>
+            <a className="btn" href={planHref}>Make my plan</a>
+            <span style={{ fontSize: 13.5, color: "var(--ink-2)", marginLeft: 12 }}>
+              Answer 3 questions, get the smallest permissions, whether you need review, and drafts of the submission materials.
+            </span>
+          </div>
+        )}
       </div>
 
       <section style={{ marginTop: 40 }}>
@@ -131,6 +140,16 @@ export default function GuideView({ guide, sources, verification, composio, gene
                   <OwnerChip owner={s.owner} />
                 </div>
                 <p style={{ marginTop: 6, color: "var(--ink-2)", fontSize: 15 }}>{s.detail}</p>
+                {s.url && (
+                  <a className="mono" style={{ fontSize: 12, display: "inline-block", marginTop: 6 }} href={s.url} target="_blank" rel="noreferrer">
+                    Open this page: {s.url.replace(/^https?:\/\//, "").slice(0, 60)}
+                  </a>
+                )}
+                {s.stuck && (
+                  <p style={{ marginTop: 6, fontSize: 13.5, color: "var(--ink-2)" }}>
+                    <strong>Stuck here?</strong> {s.stuck}
+                  </p>
+                )}
               </div>
             </div>
           ))}

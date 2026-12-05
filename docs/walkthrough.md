@@ -30,7 +30,10 @@ OAuth Ready: Next.js site. Library of 5 guides + live research page + method pag
 Why these five: they span minutes to months, so one mental model transfers to the next 95.
 
 ## 4. How live research works
-Type an app. Server calls Groq (openai/gpt-oss-120b) with its built-in browser_search tool. Phase 1: research official docs, answer 7 fixed questions, collect source URLs. Phase 2: a plain JSON call with no search converts notes into the guide schema. Anything the docs did not state goes in "uncertain". Output is labelled unverified with sources. Tested live on Dropbox, Spotify, Zoom, Asana and a made-up name; claims then checked against official docs (matches and misses are in the README's tested list).
+Type an app. Server calls Groq (openai/gpt-oss-120b) with its built-in browser_search tool. Phase 1: research official docs, answer fixed questions (including current access limits and eligibility rules), collect source URLs. Phase 2: a plain JSON call with no search converts notes into the guide schema, with a per-step link and "stuck here?" line. A claim is tagged "from docs" only when an official page states it. Anything the docs did not state goes in "uncertain". Output is labelled unverified with sources. Tested live on Dropbox, Spotify, Zoom, Asana and a made-up name; claims then checked against official docs (matches and misses are in the README's tested list).
+
+## 4b. Make my plan
+Every guide and live result has a Make my plan button. Three answers (which app, what the agent must do, solo or company) produce the smallest permissions, whether review is needed, the order of steps, and drafts of the permission justifications, review answers, demo video script, privacy checklist and redirect URLs. Deterministic templates from the guide data - no LLM call, so it always works offline. This is the "make progress" half of the brief: it turns reading into doing.
 
 ## 5. How we verified
 Library facts came from official docs read 4 Dec 2026, each with a source URL in the verification log. Statuses: verified, corrected (research changed an assumption, e.g. Slack review is weeks not days), learned (non-obvious finding), unverified (stated honestly).
