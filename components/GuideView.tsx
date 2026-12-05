@@ -83,6 +83,12 @@ export default function GuideView({ guide, sources, verification, composio, gene
             </span>
           </div>
         )}
+        <div style={{ gridColumn: "1 / -1", borderTop: "1px solid var(--line)", paddingTop: 14 }}>
+          <a className="btn ghost" href={`/help?app=${encodeURIComponent(guide.name)}`}>Got stuck? We can help</a>
+          <span style={{ fontSize: 13.5, color: "var(--ink-2)", marginLeft: 12 }}>
+            Ask a question about {guide.name}, attach a screenshot of what you see, and the helper answers with the doc links it used.
+          </span>
+        </div>
       </div>
 
       <section className="rise d1" style={{ marginTop: 40 }}>

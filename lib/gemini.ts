@@ -61,7 +61,7 @@ OUTCOME: NOT_FOUND (you cannot find a real product by this name)
 After that line, if the outcome is not FOUND, explain in two or three sentences what you found and stop. Do not invent a setup path.
 
 If FOUND, using web search find the provider's OFFICIAL documentation and answer:
-1. Where and how do you register/create an OAuth app or developer app? Exact console and path.
+1. The full step-by-step path to register/create the OAuth app, as 5-8 numbered steps a developer follows in order. For EACH step give: the exact console or docs URL for that step (not a homepage), what to click or fill in, and the most common mistake at that step with its fix. This is the heart of the guide - be as concrete as the docs are.
 2. Is any approval or review required before other users can connect? Is listing in a marketplace/app directory optional or required, and what does listing review involve?
 3. How long do reviews take? Say who states the figure: the provider's docs, or developers writing in forums or blogs. If nobody states it, write "no figure stated".
 4. Which scopes or permissions are self-serve versus gated behind approval or partner programmes?
@@ -70,6 +70,7 @@ If FOUND, using web search find the provider's OFFICIAL documentation and answer
 7. What common changes later cost: adding scopes, changing the redirect URL, moving to a listed app, changing ownership of the app.
 8. What an AI coding agent could realistically do for the developer and what needs the developer's own account, identity or payment.
 9. Current access-limit and eligibility rules: user caps in development mode, who may apply for production or listing (individuals vs organisations, minimum usage or revenue requirements). These change over time - search for the current page, do not rely on memory, and quote the numbers exactly.
+Open every official page you rely on (registration docs, scopes reference, review or listing policy, review timeline) - do not answer from memory or from search snippets alone.
 
 Rules: prefer official sources over blogs. Put the source URL in brackets after every fact, and mark it [official] or [developer report]. The URL must be the page that actually states the fact - a console, dashboard or homepage URL is not evidence for a policy claim. Quote numbers exactly. If the docs do not state something, write "not stated". Never fill a gap with a guess.`;
 
@@ -170,6 +171,7 @@ Rules:
 - Use only what the notes say. If something is "not stated", put it in "uncertain" and tag any related claim "unsure". Never invent durations, limits or steps.
 - Every claim gets a confidence tag: "docs" only when the notes mark the source [official] AND the URL is the official docs page that states the claim - never a console, dashboard or homepage URL, and never a page the notes only mention without quoting the fact; "developers" when only [developer report] sources say it; otherwise "unsure". Copy the URL from the notes into "source".
 - Every step gets "url": the console page or official docs page for that exact step, copied from the notes (empty string if the notes give none), and "stuck": the most common mistake at that step and its fix, taken from the notes' gotchas (empty string if none).
+- Steps keep the notes' numbered order. Each step's "detail" is 1-3 concrete sentences: what to click, what to fill in, what to watch for - specific enough that a developer could follow it without opening the docs first.
 - Include the current access-limit and eligibility rules (development-mode user caps, who may apply for production, organisation requirements) as claims with their sources.
 - timeBasis: label "Stated by provider" only if an official page gives the time figure; "Reported by developers" if only developer posts do; "Not stated by provider" if nobody gives one. Put the URL in timeBasis.url (empty string if none).
 - If the notes show this is not a real provider or has no OAuth for third-party developers, set outcome to not_found or no_oauth, explain, and leave the guide fields out.
