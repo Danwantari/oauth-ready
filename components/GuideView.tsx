@@ -38,7 +38,7 @@ export default function GuideView({ guide, sources, verification, composio, gene
       )}
 
       <div className="kicker">{guide.category}</div>
-      <h1 style={{ fontSize: 40, margin: "6px 0 10px" }}>{guide.name}</h1>
+      <h1 style={{ margin: "6px 0 10px" }}>{guide.name}</h1>
       <p className="serif" style={{ fontSize: 19, color: "var(--ink-2)", maxWidth: 720, fontStyle: "italic" }}>
         {guide.tagline}
       </p>
@@ -86,7 +86,7 @@ export default function GuideView({ guide, sources, verification, composio, gene
       </div>
 
       <section style={{ marginTop: 40 }}>
-        <h2 style={{ fontSize: 26 }}>The short version</h2>
+        <h2 className="h2">The short version</h2>
         <ul style={{ marginTop: 12, paddingLeft: 22, display: "grid", gap: 10 }}>
           {guide.shortVersion.map((s, i) => <li key={i}>{s}</li>)}
         </ul>
@@ -94,7 +94,7 @@ export default function GuideView({ guide, sources, verification, composio, gene
 
       {evidence && (
         <section className="panel panel-pad" style={{ marginTop: 32 }}>
-          <h2 style={{ fontSize: 21 }}>What was tested, what is sourced, what is uncertain</h2>
+          <h2 className="h2" style={{ fontSize: 20 }}>What was tested, what is sourced, what is uncertain</h2>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 20, marginTop: 12 }}>
             <div><div className="kicker">Tested</div><ul style={{ marginTop: 8, paddingLeft: 18, display: "grid", gap: 6, fontSize: 14 }}>{evidence.tested.map((t, i) => <li key={i}>{t}</li>)}</ul></div>
             <div><div className="kicker">Sourced</div><ul style={{ marginTop: 8, paddingLeft: 18, display: "grid", gap: 6, fontSize: 14 }}>{evidence.sourced.map((t, i) => <li key={i}>{t}</li>)}</ul></div>
@@ -104,7 +104,7 @@ export default function GuideView({ guide, sources, verification, composio, gene
       )}
 
       <section style={{ marginTop: 44 }}>
-        <h2 style={{ fontSize: 26 }}>What to do, and when</h2>
+        <h2 className="h2">What to do, and when</h2>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 20, marginTop: 14 }}>
           <div className="panel panel-pad" style={{ borderTop: "3px solid var(--green)" }}>
             <div className="kicker" style={{ color: "var(--green)" }}>Do now</div>
@@ -126,7 +126,7 @@ export default function GuideView({ guide, sources, verification, composio, gene
       </section>
 
       <section style={{ marginTop: 44 }}>
-        <h2 style={{ fontSize: 26 }}>The setup path</h2>
+        <h2 className="h2">The setup path</h2>
         <p style={{ color: "var(--ink-2)", fontSize: 14.5, marginTop: 6 }}>
           Each step is tagged with who can do it: an agent working for you, or you yourself.
         </p>
@@ -158,13 +158,13 @@ export default function GuideView({ guide, sources, verification, composio, gene
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 24, marginTop: 44 }}>
         <section className="panel panel-pad">
-          <h2 style={{ fontSize: 21 }}>Before you start</h2>
+          <h2 className="h2" style={{ fontSize: 20 }}>Before you start</h2>
           <ul style={{ marginTop: 10, paddingLeft: 20, display: "grid", gap: 8, fontSize: 15 }}>
             {guide.requirements.map((r, i) => <li key={i}>{r}</li>)}
           </ul>
         </section>
         <section className="panel panel-pad">
-          <h2 style={{ fontSize: 21 }}>Gotchas</h2>
+          <h2 className="h2" style={{ fontSize: 20 }}>Gotchas</h2>
           <ul style={{ marginTop: 10, paddingLeft: 20, display: "grid", gap: 8, fontSize: 15 }}>
             {guide.gotchas.map((r, i) => <li key={i}>{r}</li>)}
           </ul>
@@ -172,7 +172,7 @@ export default function GuideView({ guide, sources, verification, composio, gene
       </div>
 
       <section style={{ marginTop: 44 }}>
-        <h2 style={{ fontSize: 26 }}>What an agent can do, and what stays with you</h2>
+        <h2 className="h2">What an agent can do, and what stays with you</h2>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 24, marginTop: 14 }}>
           <div className="panel panel-pad" style={{ borderTop: "3px solid var(--blue)" }}>
             <div className="kicker" style={{ color: "var(--blue)" }}>Hand to an agent</div>
@@ -190,7 +190,7 @@ export default function GuideView({ guide, sources, verification, composio, gene
       </section>
 
       <section style={{ marginTop: 44 }}>
-        <h2 style={{ fontSize: 26 }}>If you get stuck</h2>
+        <h2 className="h2">If you get stuck</h2>
         <div className="panel" style={{ marginTop: 14 }}>
           {guide.blockers.map((b, i) => (
             <div key={i} style={{ padding: "16px 24px", borderTop: i === 0 ? "none" : "1px solid var(--line)" }}>
@@ -202,7 +202,7 @@ export default function GuideView({ guide, sources, verification, composio, gene
       </section>
 
       <section style={{ marginTop: 44 }}>
-        <h2 style={{ fontSize: 26 }}>If you later change your mind</h2>
+        <h2 className="h2">If you later change your mind</h2>
         <p style={{ color: "var(--ink-2)", fontSize: 14.5, marginTop: 6 }}>
           Common changes and what they cost. These are common patterns, each tagged with where it comes from.
         </p>
@@ -222,7 +222,7 @@ export default function GuideView({ guide, sources, verification, composio, gene
 
       {composio && (
         <section style={{ marginTop: 44 }}>
-          <h2 style={{ fontSize: 26 }}>The Composio shortcut</h2>
+          <h2 className="h2">The Composio shortcut</h2>
           <div className={`note green`} style={{ marginTop: 12 }}>
             <span className="chip" style={{ marginRight: 8 }}>
               {composio.managed === "yes" ? "managed oauth available" : composio.managed === "partial" ? "partly managed" : "bring your own app"}
@@ -234,7 +234,7 @@ export default function GuideView({ guide, sources, verification, composio, gene
 
       {verification && (
         <section style={{ marginTop: 44 }}>
-          <h2 style={{ fontSize: 26 }}>Verification log</h2>
+          <h2 className="h2">Verification log</h2>
           <p style={{ color: "var(--ink-2)", fontSize: 14.5, marginTop: 6 }}>
             Every load-bearing claim in this guide, checked against official documentation on {verification.checkedAt}.
             Corrected means research changed what we first believed. Unverified means we say so.
@@ -260,7 +260,7 @@ export default function GuideView({ guide, sources, verification, composio, gene
 
       {claims && claims.length > 0 && (
         <section style={{ marginTop: 44 }}>
-          <h2 style={{ fontSize: 26 }}>Claims and where they come from</h2>
+          <h2 className="h2">Claims and where they come from</h2>
           <div className="panel" style={{ marginTop: 14 }}>
             {claims.map((c, i) => (
               <div key={i} style={{ padding: "14px 24px", borderTop: i === 0 ? "none" : "1px solid var(--line)", display: "grid", gridTemplateColumns: "150px 1fr", gap: 14 }}>
@@ -277,7 +277,7 @@ export default function GuideView({ guide, sources, verification, composio, gene
 
       {probes && probes.length > 0 && (
         <section style={{ marginTop: 44 }}>
-          <h2 style={{ fontSize: 26 }}>Tested: dummy-client probes</h2>
+          <h2 className="h2">Tested: dummy-client probes</h2>
           <p style={{ color: "var(--ink-2)", fontSize: 14.5, marginTop: 6 }}>
             We sent requests with made-up credentials to the provider&apos;s public OAuth endpoints (no account, no real client) on 4 December 2026. Rerun them with scripts/probe.sh.
           </p>
@@ -297,7 +297,7 @@ export default function GuideView({ guide, sources, verification, composio, gene
 
       {uncertain && uncertain.length > 0 && (
         <section style={{ marginTop: 44 }}>
-          <h2 style={{ fontSize: 22 }}>What the agent was not sure about</h2>
+          <h2 className="h2" style={{ fontSize: 21 }}>What the agent was not sure about</h2>
           <ul style={{ marginTop: 10, paddingLeft: 22, display: "grid", gap: 8, fontSize: 15 }}>
             {uncertain.map((u, i) => <li key={i}>{u}</li>)}
           </ul>
@@ -306,7 +306,7 @@ export default function GuideView({ guide, sources, verification, composio, gene
 
       {sources && sources.length > 0 && (
         <section style={{ marginTop: 44 }}>
-          <h2 style={{ fontSize: 22 }}>Sources</h2>
+          <h2 className="h2" style={{ fontSize: 21 }}>Sources</h2>
           <ul style={{ marginTop: 10, display: "grid", gap: 8, fontSize: 15, paddingLeft: 0, listStyle: "none" }}>
             {sources.map((s, i) => (
               <li key={i}>

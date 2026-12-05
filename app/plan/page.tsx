@@ -74,14 +74,14 @@ function PlanInner() {
   return (
     <div className="wrap" style={{ paddingTop: 48, maxWidth: 760 }}>
       <div className="kicker">Make my plan</div>
-      <h1 style={{ fontSize: 38, margin: "8px 0 10px" }}>Your case, not the general case</h1>
+      <h1 style={{ margin: "8px 0 10px" }}>Your case, not the general case</h1>
       <p style={{ color: "var(--ink-2)", maxWidth: 700, fontSize: 16.5 }}>
         Three answers turn a guide into a plan: the smallest permissions to ask for, whether you even
         need a review, the order of steps, and drafts of the submission materials.
       </p>
 
       <section className="panel panel-pad" style={{ marginTop: 26 }}>
-        <h2 style={{ fontSize: 19 }}>1. Which app?</h2>
+        <h2 className="h3q">1. Which app?</h2>
         {appFixed ? (
           <p style={{ marginTop: 8, fontSize: 15.5 }}><strong>{appName || (isLive ? "your generated guide" : slug)}</strong>{isLive && !liveGuide ? " (open this page from a live result's Make my plan button)" : ""}</p>
         ) : (
@@ -94,7 +94,7 @@ function PlanInner() {
           </div>
         )}
 
-        <h2 style={{ fontSize: 19, marginTop: 22 }}>2. What must the agent do?</h2>
+        <h2 className="h3q" style={{ marginTop: 22 }}>2. What must the agent do?</h2>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
           {(Object.keys(GOAL_LABELS) as Goal[]).map((g) => (
             <button key={g} className={goals.includes(g) ? "btn" : "chip"} style={{ cursor: "pointer", border: "1px solid var(--line)", background: goals.includes(g) ? undefined : "transparent", padding: "6px 14px" }} onClick={() => toggleGoal(g)}>
@@ -103,7 +103,7 @@ function PlanInner() {
           ))}
         </div>
 
-        <h2 style={{ fontSize: 19, marginTop: 22 }}>3. Who is building this?</h2>
+        <h2 className="h3q" style={{ marginTop: 22 }}>3. Who is building this?</h2>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
           <button className={who === "solo" ? "btn" : "chip"} style={{ cursor: "pointer", border: "1px solid var(--line)", background: who === "solo" ? undefined : "transparent", padding: "6px 14px" }} onClick={() => setWho("solo")}>Solo developer</button>
           <button className={who === "company" ? "btn" : "chip"} style={{ cursor: "pointer", border: "1px solid var(--line)", background: who === "company" ? undefined : "transparent", padding: "6px 14px" }} onClick={() => setWho("company")}>A company</button>
@@ -123,14 +123,14 @@ function PlanInner() {
               : "OFFLINE TEMPLATE (NO RESEARCH KEY SET) - SET GROQ_API_KEY OR GEMINI_API_KEY FOR THE AGENT-GENERATED VERSION"}
           </p>
           <section>
-            <h2 style={{ fontSize: 24 }}>Ask for exactly these permissions</h2>
+            <h2 className="h2" style={{ border: "none", paddingTop: 0 }}>Ask for exactly these permissions</h2>
             <ul style={{ marginTop: 10, paddingLeft: 20, display: "grid", gap: 8, fontSize: 15 }}>
               {plan.scopes.map((s, i) => <li key={i}><strong>{s.scope}</strong> - {s.why}</li>)}
             </ul>
           </section>
 
           <section>
-            <h2 style={{ fontSize: 24 }}>Do you even need a review?</h2>
+            <h2 className="h2" style={{ border: "none", paddingTop: 0 }}>Do you even need a review?</h2>
             <p style={{ marginTop: 8, fontSize: 15.5 }}><strong>Needed:</strong> {plan.review.needed}</p>
             <p style={{ marginTop: 6, fontSize: 15.5 }}>{plan.review.detail}</p>
           </section>
@@ -145,14 +145,14 @@ function PlanInner() {
           )}
 
           <section>
-            <h2 style={{ fontSize: 24 }}>The order of steps for you</h2>
+            <h2 className="h2" style={{ border: "none", paddingTop: 0 }}>The order of steps for you</h2>
             <ol style={{ marginTop: 10, paddingLeft: 22, display: "grid", gap: 8, fontSize: 15 }}>
               {plan.order.map((s, i) => <li key={i}>{s}</li>)}
             </ol>
           </section>
 
           <section>
-            <h2 style={{ fontSize: 24 }}>Draft: permission justifications</h2>
+            <h2 className="h2" style={{ border: "none", paddingTop: 0 }}>Draft: permission justifications</h2>
             <p style={{ color: "var(--ink-2)", fontSize: 14, marginTop: 4 }}>Edit these into your own words before submitting.</p>
             <ul style={{ marginTop: 10, paddingLeft: 20, display: "grid", gap: 10, fontSize: 14.5 }}>
               {plan.artifacts.justifications.map((j, i) => <li key={i}><strong>{j.scope}:</strong> {j.text}</li>)}
@@ -160,28 +160,28 @@ function PlanInner() {
           </section>
 
           <section>
-            <h2 style={{ fontSize: 24 }}>Draft: review submission answers</h2>
+            <h2 className="h2" style={{ border: "none", paddingTop: 0 }}>Draft: review submission answers</h2>
             <ul style={{ marginTop: 10, paddingLeft: 20, display: "grid", gap: 10, fontSize: 14.5 }}>
               {plan.artifacts.reviewAnswers.map((r, i) => <li key={i}><strong>{r.q}</strong> {r.a}</li>)}
             </ul>
           </section>
 
           <section>
-            <h2 style={{ fontSize: 24 }}>Draft: demo video script</h2>
+            <h2 className="h2" style={{ border: "none", paddingTop: 0 }}>Draft: demo video script</h2>
             <ol style={{ marginTop: 10, paddingLeft: 22, display: "grid", gap: 8, fontSize: 14.5 }}>
               {plan.artifacts.videoScript.map((s, i) => <li key={i}>{s}</li>)}
             </ol>
           </section>
 
           <section>
-            <h2 style={{ fontSize: 24 }}>Privacy policy checklist</h2>
+            <h2 className="h2" style={{ border: "none", paddingTop: 0 }}>Privacy policy checklist</h2>
             <ul style={{ marginTop: 10, paddingLeft: 20, display: "grid", gap: 8, fontSize: 14.5 }}>
               {plan.artifacts.privacyChecklist.map((c, i) => <li key={i}>{c}</li>)}
             </ul>
           </section>
 
           <section>
-            <h2 style={{ fontSize: 24 }}>Redirect URLs to register</h2>
+            <h2 className="h2" style={{ border: "none", paddingTop: 0 }}>Redirect URLs to register</h2>
             <ul className="mono" style={{ marginTop: 10, paddingLeft: 20, display: "grid", gap: 8, fontSize: 13.5 }}>
               {plan.artifacts.redirectUrls.map((u, i) => <li key={i}>{u}</li>)}
             </ul>

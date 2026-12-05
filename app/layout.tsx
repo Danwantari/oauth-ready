@@ -1,37 +1,37 @@
-import type { Metadata } from "next";
-import Link from "next/link";
 import "./globals.css";
+import Link from "next/link";
 
-export const metadata: Metadata = {
-  title: "OAuth Ready - what connecting an app really takes",
+export const metadata = {
+  title: "OAuth, Ready. - A field guide to third-party OAuth app approval",
   description:
-    "Field guides to creating and getting approval for provider OAuth apps: effort, wait times, requirements, gotchas, and what an agent can do versus what you must.",
+    "How long each provider actually makes you wait, what to do while you wait, and a plan for your case. Built for the Composio APM take-home.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <header className="rule" style={{ borderTop: "none", borderBottom: "1px solid var(--line)" }}>
-          <div className="wrap" style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", paddingTop: 16, paddingBottom: 16 }}>
-            <Link href="/" style={{ textDecoration: "none" }}>
-              <span className="serif" style={{ fontSize: 22, fontWeight: 700, color: "var(--ink)" }}>OAuth Ready</span>
-              <span className="mono" style={{ fontSize: 11, color: "var(--ink-2)", marginLeft: 10, letterSpacing: "0.08em" }}>A FIELD GUIDE TO PROVIDER OAUTH APPS</span>
+        <header className="masthead">
+          <div className="wrap masthead-in">
+            <Link href="/" className="wordmark">
+              OAuth, <em>Ready.</em>
             </Link>
-            <nav className="mono" style={{ fontSize: 12.5, display: "flex", gap: 22, letterSpacing: "0.04em" }}>
-              <Link href="/">LIBRARY</Link>
-              <Link href="/generate">RESEARCH AN APP</Link>
-              <Link href="/method">HOW GUIDES ARE MADE</Link>
+            <nav>
+              <Link href="/#library">The library</Link>
+              <Link href="/plan">Make my plan</Link>
+              <Link href="/generate" className="btn" style={{ padding: "7px 13px", fontSize: 11 }}>
+                Research your app
+              </Link>
             </nav>
           </div>
         </header>
         <main>{children}</main>
-        <footer style={{ borderTop: "1px solid var(--line)", marginTop: 64 }}>
-          <div className="wrap" style={{ paddingTop: 24, paddingBottom: 32, display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
-            <p className="mono" style={{ fontSize: 12, color: "var(--ink-2)" }}>
-              BUILT FOR THE COMPOSIO APM (INTEGRATIONS) TAKE-HOME. GUIDES CHECKED AGAINST OFFICIAL DOCS ON 4 DEC 2026.
+        <footer className="site">
+          <div className="wrap">
+            <p>
+              Built for the Composio APM take-home. Every wait figure is what the provider states, never a promise.
+              Set in Fraunces &amp; Inter.
             </p>
-            <p className="mono" style={{ fontSize: 12, color: "var(--ink-2)" }}>NO CREDENTIALS IN THIS PROJECT.</p>
           </div>
         </footer>
       </body>

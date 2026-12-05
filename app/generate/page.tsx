@@ -61,7 +61,7 @@ function GenerateInner() {
   return (
     <div className="wrap" style={{ paddingTop: 48 }}>
       <div className="kicker">Live research</div>
-      <h1 style={{ fontSize: 38, margin: "8px 0 10px" }}>Research an app</h1>
+      <h1 style={{ margin: "8px 0 10px" }}>Research an app</h1>
       <p style={{ color: "var(--ink-2)", maxWidth: 700, fontSize: 16.5 }}>
         Type an app name or website. The agent searches the provider&apos;s official documentation and
         drafts a guide in the same format as the library - with its sources listed and its doubts
@@ -84,9 +84,9 @@ function GenerateInner() {
       {loading && (
         <div className="panel panel-pad" style={{ marginTop: 32, maxWidth: 640 }}>
           <div className="kicker">The agent is working</div>
-          <ol style={{ marginTop: 12, paddingLeft: 22, display: "grid", gap: 10 }}>
+          <ol className="phase">
             {PHASES.map((p, i) => (
-              <li key={i} style={{ color: i < phase ? "var(--ink-2)" : i === phase ? "var(--ink)" : "#b6ae9f", fontWeight: i === phase ? 600 : 400, fontSize: 15 }}>
+              <li key={i} className={i < phase ? "done" : i === phase ? "now" : ""}>
                 {p}
                 {i < phase ? " - done" : i === phase ? "..." : ""}
               </li>
