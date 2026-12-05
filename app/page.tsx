@@ -7,7 +7,7 @@ export default function Home() {
     <div className="wrap">
       <section className="cover">
         <div>
-          <div className="kicker">A field guide to OAuth app approval</div>
+          <span className="badge">OAuth app approval, timed</span>
           <h1>
             Will connecting this app take <em>an hour</em> or <em>a month?</em>
           </h1>

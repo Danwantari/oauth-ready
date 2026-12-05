@@ -30,7 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="wrap">
             <p>
               Built for the Composio APM take-home. Every wait figure is what the provider states, never a promise.
-              Set in Fraunces &amp; Inter.
+              Set in Inter.
             </p>
           </div>
         </footer>
