@@ -3,10 +3,13 @@ import { buildPlan, PlanAnswers } from "@/lib/plan";
 import { buildPlanLLM } from "@/lib/plan-llm";
 import { getGuide } from "@/lib/guides";
 import { hasKey } from "@/lib/research";
+import { demoRateLimit } from "@/lib/rate-limit";
 
 const GOALS = new Set(["read", "write", "offline"]);
 
 export async function POST(req: NextRequest) {
+  const limited = demoRateLimit(req);
+  if (limited) return limited;
   let body: Partial<PlanAnswers>;
   try {
     body = await req.json();

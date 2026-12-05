@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { researchApp, hasKey } from "@/lib/research";
+import { demoRateLimit } from "@/lib/rate-limit";
 
 
 export async function POST(req: NextRequest) {
+  const limited = demoRateLimit(req);
+  if (limited) return limited;
   let query = "";
   try {
     const body = await req.json();
