@@ -77,7 +77,10 @@ async function groqHelp(prompt: string): Promise<{ answer: string; sources: Sour
   const msg = json.choices?.[0]?.message;
   const answer = stripCitations(msg?.content || "");
   if (!answer) throw new Error("The helper returned no answer. Try again.");
-  return { answer, sources: pickSources(answer, msg?.executed_tools || []) };
+  // Drop placeholder URLs the answer text mentions as examples (example.com, yourdomain.com).
+  const junk = /\b(example\.com|yourdomain\.com|localhost|127\.0\.0\.1)\b/;
+  const sources = pickSources(answer, msg?.executed_tools || []).filter((s) => !junk.test(s.url));
+  return { answer, sources };
 }
 
 export async function POST(req: NextRequest) {
