@@ -30,7 +30,10 @@ export async function POST(req: NextRequest) {
     const result = await researchApp(query);
     return NextResponse.json(result);
   } catch (e) {
-    const msg = e instanceof Error ? e.message : "Research failed.";
+    const raw = e instanceof Error ? e.message : "Research failed.";
+    const msg = /quota|rate limit|TPD|429|billing/i.test(raw)
+      ? "The research agent is busy on its free-tier limit right now. Try again in a few minutes."
+      : raw;
     return NextResponse.json({ error: "research-failed", message: msg }, { status: 502 });
   }
 }

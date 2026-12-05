@@ -140,5 +140,9 @@ export async function POST(req: NextRequest) {
       errors.push(e instanceof Error ? e.message : "Groq failed.");
     }
   }
-  return NextResponse.json({ error: "help-failed", message: errors.join(" ") || "The helper failed." }, { status: 502 });
+  const raw = errors.join(" ");
+  const message = /quota|rate limit|TPD|429|billing/i.test(raw)
+    ? "The helper is busy on its free-tier limit right now. Try again in a few minutes."
+    : raw || "The helper failed.";
+  return NextResponse.json({ error: "help-failed", message }, { status: 502 });
 }
