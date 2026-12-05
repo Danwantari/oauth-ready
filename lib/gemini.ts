@@ -189,6 +189,13 @@ export function stripFlag(notes: string): string {
 
 export type RawGuide = Partial<GeneratedGuide> & { outcome?: string; explanation?: string };
 
+// Models sometimes return a single string where the schema asks for string[].
+function strArr(v: unknown): string[] {
+  if (Array.isArray(v)) return v.map(String).filter((s) => s.trim());
+  if (typeof v === "string" && v.trim()) return [v.trim()];
+  return [];
+}
+
 export function buildOutcome(
   raw: RawGuide,
   sources: Source[],
@@ -229,16 +236,22 @@ export function buildOutcome(
     yourWork: raw.yourWork || "not stated",
     providerWait: raw.providerWait || "not stated",
     approval: raw.approval || "not stated",
-    shortVersion: raw.shortVersion || [],
+    shortVersion: strArr(raw.shortVersion),
     steps,
-    requirements: raw.requirements || [],
-    gotchas: raw.gotchas || [],
-    agentCan: raw.agentCan || [],
-    youMust: raw.youMust || [],
+    requirements: strArr(raw.requirements),
+    gotchas: strArr(raw.gotchas),
+    agentCan: strArr(raw.agentCan),
+    youMust: strArr(raw.youMust),
     blockers: raw.blockers || [],
-    uncertain: raw.uncertain || [],
+    uncertain: strArr(raw.uncertain),
     timeBasis,
-    phases: raw.phases || { now: [], after: [], whileWaiting: [] },
+    phases: raw.phases
+      ? {
+          now: strArr(raw.phases.now),
+          after: Array.isArray(raw.phases.after) ? raw.phases.after : [],
+          whileWaiting: strArr(raw.phases.whileWaiting),
+        }
+      : { now: [], after: [], whileWaiting: [] },
     later: (raw.later || []).map((l) => ({ ...l, confidence: l.source ? conf(l.confidence) : "unsure" })),
     claims,
   };
