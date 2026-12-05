@@ -76,14 +76,14 @@ export default function Home() {
           same afternoon; months means partner programmes with no guarantee.
         </p>
         <div className="chart">
-          {guides.map((g) => (
+          {guides.map((g, i) => (
             <div className="col" key={g.slug}>
               <span className="mono" style={{ fontSize: 11, color: "var(--ink-2)" }}>
                 {g.waitScore < 20 ? "minutes" : g.waitScore < 45 ? "days" : g.waitScore < 65 ? "days+" : g.waitScore < 85 ? "weeks" : "months"}
               </span>
               <div
                 className="bar"
-                style={{ height: `${Math.max(8, g.waitScore * 1.5)}px`, background: barColor(g.waitScore), animationDelay: "0.25s" }}
+                style={{ height: `${Math.max(8, g.waitScore * 1.5)}px`, background: barColor(g.waitScore), animationDelay: `${0.15 + i * 0.09}s` }}
                 title={`${g.name}: ${g.providerWait}`}
               />
               <Link href={`/guide/${g.slug}`} style={{ fontSize: 13, fontWeight: 600, textDecoration: "none", color: "var(--ink)" }}>

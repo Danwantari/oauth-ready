@@ -80,7 +80,7 @@ function PlanInner() {
         need a review, the order of steps, and drafts of the submission materials.
       </p>
 
-      <section className="panel panel-pad" style={{ marginTop: 26 }}>
+      <section className="panel panel-pad rise" style={{ marginTop: 26 }}>
         <h2 className="h3q">1. Which app?</h2>
         {appFixed ? (
           <p style={{ marginTop: 8, fontSize: 15.5 }}><strong>{appName || (isLive ? "your generated guide" : slug)}</strong>{isLive && !liveGuide ? " (open this page from a live result's Make my plan button)" : ""}</p>
@@ -116,7 +116,7 @@ function PlanInner() {
       </section>
 
       {plan && (
-        <div style={{ marginTop: 36, display: "grid", gap: 28 }}>
+        <div className="rise" style={{ marginTop: 36, display: "grid", gap: 28 }}>
           <p className="mono" style={{ fontSize: 12, color: "var(--ink-2)" }}>
             {plan.mode === "llm"
               ? "DRAFTED BY THE AGENT FROM THIS GUIDE'S VERIFIED FACTS ONLY - ANYTHING IT COULD NOT VERIFY IS FLAGGED BELOW"

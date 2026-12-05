@@ -38,12 +38,12 @@ export default function GuideView({ guide, sources, verification, composio, gene
       )}
 
       <div className="kicker">{guide.category}</div>
-      <h1 style={{ margin: "6px 0 10px" }}>{guide.name}</h1>
+      <h1 className="rise" style={{ margin: "6px 0 10px" }}>{guide.name}</h1>
       <p className="serif" style={{ fontSize: 19, color: "var(--ink-2)", maxWidth: 720, fontStyle: "italic" }}>
         {guide.tagline}
       </p>
 
-      <div className="panel panel-pad" style={{ marginTop: 26, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 20 }}>
+      <div className="panel panel-pad rise" style={{ marginTop: 26, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 20 }}>
         <div>
           <div className="kicker">Effort</div>
           <div style={{ margin: "6px 0 4px" }}><Meter effort={guide.effort} /> <span className="mono" style={{ fontSize: 12, marginLeft: 6 }}>{guide.effort}/5</span></div>
@@ -85,7 +85,7 @@ export default function GuideView({ guide, sources, verification, composio, gene
         )}
       </div>
 
-      <section style={{ marginTop: 40 }}>
+      <section className="rise d1" style={{ marginTop: 40 }}>
         <h2 className="h2">The short version</h2>
         <ul style={{ marginTop: 12, paddingLeft: 22, display: "grid", gap: 10 }}>
           {guide.shortVersion.map((s, i) => <li key={i}>{s}</li>)}
@@ -93,7 +93,7 @@ export default function GuideView({ guide, sources, verification, composio, gene
       </section>
 
       {evidence && (
-        <section className="panel panel-pad" style={{ marginTop: 32 }}>
+        <section className="panel panel-pad rise d2" style={{ marginTop: 32 }}>
           <h2 className="h2" style={{ fontSize: 20 }}>What was tested, what is sourced, what is uncertain</h2>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 20, marginTop: 12 }}>
             <div><div className="kicker">Tested</div><ul style={{ marginTop: 8, paddingLeft: 18, display: "grid", gap: 6, fontSize: 14 }}>{evidence.tested.map((t, i) => <li key={i}>{t}</li>)}</ul></div>
@@ -103,7 +103,7 @@ export default function GuideView({ guide, sources, verification, composio, gene
         </section>
       )}
 
-      <section style={{ marginTop: 44 }}>
+      <section className="rise d2" style={{ marginTop: 44 }}>
         <h2 className="h2">What to do, and when</h2>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 20, marginTop: 14 }}>
           <div className="panel panel-pad" style={{ borderTop: "3px solid var(--green)" }}>
@@ -125,7 +125,7 @@ export default function GuideView({ guide, sources, verification, composio, gene
         </div>
       </section>
 
-      <section style={{ marginTop: 44 }}>
+      <section className="rise d3" style={{ marginTop: 44 }}>
         <h2 className="h2">The setup path</h2>
         <p style={{ color: "var(--ink-2)", fontSize: 14.5, marginTop: 6 }}>
           Each step is tagged with who can do it: an agent working for you, or you yourself.
