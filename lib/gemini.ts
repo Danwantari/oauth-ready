@@ -207,10 +207,20 @@ export function buildOutcome(
   if (raw.outcome === "no_oauth" || raw.outcome === "not_found") {
     return { outcome: raw.outcome, explanation: raw.explanation || "No guide could be written.", ...base };
   }
-  const steps = (raw.steps || []).map((s) => ({
-    ...s,
-    owner: (s.owner === "agent" || s.owner === "you" || s.owner === "both" ? s.owner : "both") as "agent" | "you" | "both",
-  }));
+  const steps = (raw.steps || []).map((s) => {
+    // Structure models sometimes put the step's URL inside the detail text instead
+    // of the url field. Recover it; the link checker drops anything dead.
+    const detail = s.detail || "";
+    const url =
+      s.url && /^https?:\/\//.test(s.url)
+        ? s.url
+        : detail.match(/https?:\/\/[^\s)\]>"']+/)?.[0]?.replace(/[.,;]+$/, "") || "";
+    return {
+      ...s,
+      url,
+      owner: (s.owner === "agent" || s.owner === "you" || s.owner === "both" ? s.owner : "both") as "agent" | "you" | "both",
+    };
+  });
   // Never show a guide with no steps or no search sources behind it.
   if (steps.length === 0 || sources.length === 0) {
     return {
